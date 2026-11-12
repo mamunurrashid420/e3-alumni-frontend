@@ -1,6 +1,7 @@
 import type { User } from '@/types/api'
 import logoImage from '@/assets/alumni/logo.jpg'
 import backgroundImage from '@/assets/alumni/gallery/1.jpg'
+import { CERTIFICATE_ACCENT_COLOR } from '@/components/certificate/certificateTheme'
 
 interface MembershipCertificateProps {
   user: User
@@ -81,8 +82,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
     })
   }
 
-  // Green color matching the template - using RGB format for better PDF compatibility
-  const greenColor = 'rgb(26, 95, 63)'
+  const accentColor = CERTIFICATE_ACCENT_COLOR
 
   return (
     <div
@@ -162,7 +162,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
                 style={{
                   fontSize: '22px',
                   fontWeight: 'bold',
-                  color: greenColor,
+                  color: accentColor,
                   marginBottom: 0,
                   textAlign: 'center',
                   fontFamily: 'Arial, sans-serif',
@@ -177,7 +177,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
                 style={{
                   fontSize: '18px',
                   fontWeight: 'bold',
-                  color: greenColor,
+                  color: accentColor,
                   marginBottom: 0,
                   textAlign: 'center',
                   fontFamily: 'Arial, sans-serif',
@@ -192,7 +192,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
           <p
             style={{
               fontSize: '14px',
-              color: greenColor,
+              color: accentColor,
               marginBottom: '2mm',
               textAlign: 'center',
               fontFamily: 'Arial, sans-serif',
@@ -206,7 +206,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
             style={{
               fontSize: '36px',
               fontWeight: 'normal',
-              color: greenColor,
+              color: accentColor,
               textAlign: 'center',
               marginBottom: '10mm',
               fontStyle: 'italic',
@@ -258,7 +258,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
               minWidth: '60px',
               paddingBottom: '2px',
               textAlign: 'center',
-            }}>{batchYear}</span> is hereby enrolled as a <span style={{ 
+            }}>{batchYear}</span> has been officially recognized as a valued <span style={{ 
               display: 'inline-block', 
               borderBottom: '2px solid #000', 
               minWidth: '80px',

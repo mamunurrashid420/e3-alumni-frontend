@@ -3,6 +3,7 @@ import React from 'react'
 import type { User } from '@/types/api'
 import { createRoot } from 'react-dom/client'
 import { MembershipCertificate } from '@/components/certificate/MembershipCertificate'
+import { CERTIFICATE_ACCENT_COLOR } from '@/components/certificate/certificateTheme'
 
 /**
  * Generates a PDF certificate for the given user
@@ -69,11 +70,10 @@ export async function generateCertificate(user: User): Promise<void> {
       #membership-certificate h1,
       #membership-certificate h2,
       #membership-certificate h3 {
-        color: rgb(26, 95, 63) !important;
+        color: ${CERTIFICATE_ACCENT_COLOR} !important;
       }
-      #membership-certificate p[style*="#1a5f3f"],
-      #membership-certificate p[style*="rgb(26, 95, 63)"] {
-        color: rgb(26, 95, 63) !important;
+      #membership-certificate p[style*="${CERTIFICATE_ACCENT_COLOR}"] {
+        color: ${CERTIFICATE_ACCENT_COLOR} !important;
       }
     `
     container.appendChild(styleElement)
@@ -116,35 +116,34 @@ export async function generateCertificate(user: User): Promise<void> {
               }
             }
             
-            // Add style element to preserve green color
+            // Add style element to preserve the accent color
             const styleElement = clonedDoc.createElement('style')
             styleElement.textContent = `
               #membership-certificate h1,
               #membership-certificate h2,
               #membership-certificate h3 {
-                color: rgb(26, 95, 63) !important;
+                color: ${CERTIFICATE_ACCENT_COLOR} !important;
               }
-              #membership-certificate p[style*="#1a5f3f"] {
-                color: rgb(26, 95, 63) !important;
+              #membership-certificate p[style*="${CERTIFICATE_ACCENT_COLOR}"] {
+                color: ${CERTIFICATE_ACCENT_COLOR} !important;
               }
             `
             clonedDoc.head.appendChild(styleElement)
             
-            // Ensure green color is preserved - explicitly set it using RGB format
+            // Ensure the accent color is preserved - explicitly set it using RGB format
             const certificate = clonedDoc.getElementById('membership-certificate')
             if (certificate) {
-              const greenColorRgb = 'rgb(26, 95, 63)'
               
-              // Find all h1, h2, h3, and p elements that should have green color
+              // Find all h1, h2, h3, and p elements that should have the accent color
               const elementsToCheck = certificate.querySelectorAll('h1, h2, h3, p')
               elementsToCheck.forEach((el) => {
                 const htmlEl = el as HTMLElement
                 const inlineStyle = htmlEl.getAttribute('style') || ''
                 
-                // If the element has green color in its inline style, ensure it's preserved
-                if (inlineStyle.includes('#1a5f3f') || inlineStyle.includes('rgb(26, 95, 63)')) {
+                // If the element has the accent color in its inline style, ensure it's preserved
+                if (inlineStyle.includes(CERTIFICATE_ACCENT_COLOR)) {
                   // Set color explicitly using RGB format (html2canvas handles RGB better)
-                  htmlEl.style.color = greenColorRgb
+                  htmlEl.style.color = CERTIFICATE_ACCENT_COLOR
                 }
               })
             }
