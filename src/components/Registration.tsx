@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
 import axios from 'axios'
 import { toast } from 'sonner'
 
@@ -1483,11 +1484,7 @@ export function Registration() {
                         {errors.paymentMethod?.message || apiErrors.payment_method?.[0]}
                       </p>
                     )}
-                    {paymentMethod === 'BKASH' && (
-                       <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
-                          Send Money to 01686787972
-                       </div>
-                    )}
+                    <PaymentMethodInstructions paymentMethod={paymentMethod} />
                   </div>
 
                   {/* 24. Total Paid Amount with Receipt */}

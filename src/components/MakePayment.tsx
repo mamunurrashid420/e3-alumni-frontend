@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
 import { useAuthStore } from '@/stores/authStore'
 import { apiClient } from '@/api/client'
 
@@ -694,12 +695,8 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
               </p>
             )}
             
-            {/* Show BKash number if BKash is selected */}
-            {paymentMethod === 'BKASH' && (
-               <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
-                  Send Money to 01686787972
-               </div>
-            )}
+            {/* Where to send money for the selected payment method */}
+            <PaymentMethodInstructions paymentMethod={paymentMethod} />
           </div>
 
           {/* Payment amount */}
