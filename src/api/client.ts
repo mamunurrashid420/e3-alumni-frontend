@@ -177,6 +177,7 @@ class ApiClient {
     institute_name?: string | null;
     t_shirt_size?: string | null;
     blood_group?: string | null;
+    comments?: string | null;
     photo?: File | null;
   }): Promise<User> {
     const { photo, ...rest } = data;

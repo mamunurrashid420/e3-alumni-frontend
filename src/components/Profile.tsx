@@ -35,6 +35,7 @@ export function Profile() {
     profession: '',
     instituteName: '',
     designation: '',
+    comments: '',
     tShirtSize: '',
     bloodGroup: '',
     membershipType: '',
@@ -72,6 +73,7 @@ export function Profile() {
           profession: profile?.profession || '',
           instituteName: profile?.institute_name || '',
           designation: profile?.designation || '',
+          comments: profile?.comments || '',
           tShirtSize: profile?.t_shirt_size || '',
           bloodGroup: profile?.blood_group || '',
           membershipType: user.primary_member_type
@@ -161,6 +163,7 @@ export function Profile() {
         profession: formData.profession?.trim() || null,
         designation: formData.designation?.trim() || null,
         institute_name: formData.instituteName?.trim() || null,
+        comments: formData.comments?.trim() || null,
         t_shirt_size: formData.tShirtSize?.trim() || null,
         blood_group: formData.bloodGroup?.trim() || null,
       }
@@ -191,6 +194,7 @@ export function Profile() {
         profession: profile?.profession || '',
         instituteName: profile?.institute_name || '',
         designation: profile?.designation || '',
+        comments: profile?.comments || '',
         tShirtSize: profile?.t_shirt_size || '',
         bloodGroup: profile?.blood_group || '',
         displayEmail: user.email || '',
@@ -645,6 +649,24 @@ export function Profile() {
                 <p className="text-sm text-black">{formData.membershipType || '—'}</p>
               </div>
             )}
+
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-black/70 mb-2">
+                Comments / Extra Information (Optional)
+              </label>
+              {isEditing ? (
+                <textarea
+                  value={formData.comments}
+                  onChange={(e) => handleInputChange('comments', e.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  placeholder="Anything else you want the association to know"
+                />
+              ) : (
+                <p className="text-sm text-black whitespace-pre-line">{formData.comments || '—'}</p>
+              )}
+            </div>
           </div>
         </div>
 

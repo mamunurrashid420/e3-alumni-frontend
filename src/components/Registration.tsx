@@ -57,6 +57,7 @@ const registrationSchema = z.object({
   profession: z.string().min(1, 'Please enter your profession'),
   designation: z.string().optional(),
   instituteName: z.string().optional(),
+  comments: z.string().max(2000, 'Comments must be 2000 characters or fewer').optional(),
   tShirtSize: z.union([z.string(), z.undefined()]).refine((val) => val && val.trim() !== '' && ['5xl', '4xl', 'xxxl', 'xxl', 'xl', 'l', 'm', 's'].includes(val), {
     message: 'Please select your T-shirt size',
   }),
@@ -150,6 +151,7 @@ export function Registration() {
       profession: '',
       designation: '',
       instituteName: '',
+      comments: '',
       tShirtSize: undefined,
       bloodGroup: undefined,
       entryFee: '',
@@ -553,6 +555,9 @@ export function Registration() {
     }
     if (data.instituteName) {
       apiFormData.append('institute_name', data.instituteName)
+    }
+    if (data.comments?.trim()) {
+      apiFormData.append('comments', data.comments.trim())
     }
     if (data.entryFee) {
       apiFormData.append('entry_fee', data.entryFee)
@@ -1262,6 +1267,25 @@ export function Registration() {
                         </p>
                       )}
                     </div>
+                  </div>
+
+                  {/* Comments / Extra Information (optional) */}
+                  <div>
+                    <label htmlFor="comments" className="block text-sm font-medium mb-2">
+                      Comments / Extra Information
+                    </label>
+                    <textarea
+                      id="comments"
+                      rows={3}
+                      placeholder="Anything else you want us to know (optional)"
+                      className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      {...register('comments')}
+                    />
+                    {(errors.comments || apiErrors.comments) && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.comments?.message || apiErrors.comments?.[0]}
+                      </p>
+                    )}
                   </div>
 
                   {/* Photo and Signature */}

@@ -67,6 +67,7 @@ export interface MembershipApplication {
   institute_name: string | null;
   t_shirt_size: string | null;
   blood_group: string | null;
+  comments: string | null;
   entry_fee: number | null;
   yearly_fee: number | null;
   payment_years: number | string | null;
@@ -95,6 +96,7 @@ export interface MemberProfile {
   institute_name: string | null;
   t_shirt_size: string | null;
   blood_group: string | null;
+  comments: string | null;
   photo: string | null;
   signature: string | null;
   created_at: string;
