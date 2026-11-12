@@ -54,7 +54,7 @@ const registrationSchema = z.object({
   profession: z.string().min(1, 'Please enter your profession'),
   designation: z.string().optional(),
   instituteName: z.string().optional(),
-  tShirtSize: z.union([z.string(), z.undefined()]).refine((val) => val && val.trim() !== '' && ['xxxl', 'xxl', 'xl', 'l', 'm', 's'].includes(val), {
+  tShirtSize: z.union([z.string(), z.undefined()]).refine((val) => val && val.trim() !== '' && ['5xl', '4xl', 'xxxl', 'xxl', 'xl', 'l', 'm', 's'].includes(val), {
     message: 'Please select your T-shirt size',
   }),
   bloodGroup: z.union([z.string(), z.undefined()]).refine((val) => val && val.trim() !== '' && ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(val), {
@@ -413,10 +413,10 @@ export function Registration() {
     }
   }
 
-  const mapTShirtSize = (value: string): 'XXXL' | 'XXL' | 'XL' | 'L' | 'M' | 'S' => {
+  const mapTShirtSize = (value: string): '5XL' | '4XL' | 'XXXL' | 'XXL' | 'XL' | 'L' | 'M' | 'S' => {
     const upperValue = value.toUpperCase()
-    if (['XXXL', 'XXL', 'XL', 'L', 'M', 'S'].includes(upperValue)) {
-      return upperValue as 'XXXL' | 'XXL' | 'XL' | 'L' | 'M' | 'S'
+    if (['5XL', '4XL', 'XXXL', 'XXL', 'XL', 'L', 'M', 'S'].includes(upperValue)) {
+      return upperValue as '5XL' | '4XL' | 'XXXL' | 'XXL' | 'XL' | 'L' | 'M' | 'S'
     }
     return 'L'
   }
@@ -1352,6 +1352,8 @@ export function Registration() {
                               <SelectValue placeholder="Select T-shirt size" />
                             </SelectTrigger>
                             <SelectContent>
+                              <SelectItem value="5xl">5XL</SelectItem>
+                              <SelectItem value="4xl">4XL</SelectItem>
                               <SelectItem value="xxxl">XXXL</SelectItem>
                               <SelectItem value="xxl">XXL</SelectItem>
                               <SelectItem value="xl">XL</SelectItem>

@@ -622,12 +622,14 @@ export function Profile() {
                     <SelectValue placeholder="Select T-shirt size" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="XS">XS</SelectItem>
-                    <SelectItem value="S">S</SelectItem>
-                    <SelectItem value="M">M</SelectItem>
-                    <SelectItem value="L">L</SelectItem>
-                    <SelectItem value="XL">XL</SelectItem>
+                    <SelectItem value="5XL">5XL</SelectItem>
+                    <SelectItem value="4XL">4XL</SelectItem>
+                    <SelectItem value="XXXL">XXXL</SelectItem>
                     <SelectItem value="XXL">XXL</SelectItem>
+                    <SelectItem value="XL">XL</SelectItem>
+                    <SelectItem value="L">L</SelectItem>
+                    <SelectItem value="M">M</SelectItem>
+                    <SelectItem value="S">S</SelectItem>
                   </SelectContent>
                 </Select>
               ) : (
