@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { apiClient } from '@/api/client'
 import type { PublicMember } from '@/types/api'
 
-const PER_PAGE = 12
+const PAGE_SIZE_OPTIONS = [10, 50, 100]
 
 function getStatusLabel(type: string | null): string {
   switch (type) {
@@ -33,6 +34,7 @@ function getStatusButtonColor(type: string | null): string {
 
 export function Membership() {
   const [page, setPage] = useState(1)
+  const [perPage, setPerPage] = useState(PAGE_SIZE_OPTIONS[0])
   const [data, setData] = useState<{
     members: PublicMember[]
     meta: { current_page: number; last_page: number; total: number; per_page: number }
@@ -45,7 +47,7 @@ export function Membership() {
     setLoading(true)
     setError(null)
     apiClient
-      .getMembers({ page, per_page: PER_PAGE })
+      .getMembers({ page, per_page: perPage })
       .then((res) => {
         setData({
           members: res.data,
@@ -59,7 +61,7 @@ export function Membership() {
       .finally(() => {
         setLoading(false)
       })
-  }, [page])
+  }, [page, perPage])
 
   const meta = data?.meta
   const members = data?.members ?? []
@@ -102,6 +104,31 @@ export function Membership() {
 
       {!loading && !error && members.length > 0 && (
         <>
+          <div className="flex items-center justify-end gap-2 mb-4">
+            <label htmlFor="members-per-page" className="text-sm text-[#021E40]">
+              Show
+            </label>
+            <Select
+              value={String(perPage)}
+              onValueChange={(value) => {
+                setPerPage(Number(value))
+                setPage(1)
+              }}
+            >
+              <SelectTrigger id="members-per-page" className="w-20 h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span className="text-sm text-[#021E40]">per page</span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {members.map((member) => (
               <div
@@ -156,7 +183,7 @@ export function Membership() {
             ))}
           </div>
 
-          {meta && (meta.last_page > 1 || meta.total > PER_PAGE) && (
+          {meta && meta.last_page > 1 && (
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-sm text-[#021E40]">
                 Showing {(meta.current_page - 1) * meta.per_page + 1}–{Math.min(meta.current_page * meta.per_page, meta.total)} of {meta.total}
