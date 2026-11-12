@@ -22,6 +22,8 @@ import { toast } from 'sonner'
 const MIN_PASSING_YEAR = 1969
 
 // Zod schema for form validation
+const PAYMENT_YEAR_OPTIONS = [1, 2, 3, 4, 5, 10, 15, 20]
+
 const registrationSchema = z.object({
   membershipType: z.union([z.string(), z.undefined()]).refine((val) => val && val.trim() !== '' && ['general', 'lifetime', 'associate'].includes(val), {
     message: 'Please select a membership type',
@@ -1438,9 +1440,11 @@ export function Registration() {
                                 <SelectValue placeholder="Select number of years" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="1">1 Year</SelectItem>
-                                <SelectItem value="2">2 Years</SelectItem>
-                                <SelectItem value="3">3 Years</SelectItem>
+                                {PAYMENT_YEAR_OPTIONS.map((years) => (
+                                  <SelectItem key={years} value={String(years)}>
+                                    {years} {years === 1 ? 'Year' : 'Years'}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           )
