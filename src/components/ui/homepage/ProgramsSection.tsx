@@ -1,6 +1,7 @@
-import { useState, useId, useMemo, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, GraduationCap, Heart, BookOpen, Phone } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useState, useId, useEffect } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Program } from '@/types/api'
+import { ProgramIcon } from './ProgramIcon'
 import event1 from '@/assets/alumni/event/1.jpg'
 import event2 from '@/assets/alumni/event/2.jpg'
 import event3 from '@/assets/alumni/event/3.jpeg'
@@ -14,6 +15,9 @@ import oldCoaching from '@/assets/alumni/old-coaching.jpeg'
 
 // Array of all available images (excluding logo)
 const alumniImages = [event1, event2, event3, event4, gallery1, gallery2, gallery3, gallery4, galleryBatch2005, oldCoaching]
+
+/** Image for a card with no photo of its own: always the same one, never a random pick. */
+const DEFAULT_PROGRAM_IMAGE = alumniImages[0]
 
 interface ProgramCardProps {
   image: string
@@ -55,9 +59,10 @@ function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
 
       {/* Content */}
       <div className="absolute left-20 md:left-28 lg:left-[134px] top-[50%] lg:top-[199px] right-4 md:right-6 lg:right-[40px]">
-        <h3 
-          className="text-base md:text-lg lg:text-xl font-extrabold"
+        <h3
+          className="text-base md:text-lg lg:text-xl font-extrabold line-clamp-1"
           style={{ color: '#211F38' }}
+          title={title}
         >
           {title}
         </h3>
@@ -73,9 +78,10 @@ function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
       
       {/* Description */}
       <div className="absolute left-20 md:left-28 lg:left-[134px] top-[calc(50%+32px)] lg:top-[254px] right-4 md:right-6 lg:right-[40px]">
-        <p 
-          className="text-sm md:text-base font-semibold leading-6 md:leading-7 lg:leading-[30px]"
+        <p
+          className="text-sm md:text-base font-semibold leading-6 md:leading-7 lg:leading-[30px] line-clamp-3"
           style={{ color: '#737092' }}
+          title={description}
         >
           {description}
         </p>
@@ -134,46 +140,18 @@ function useCardsPerView() {
   return cardsPerView
 }
 
-export function ProgramsSection() {
+interface ProgramsSectionProps {
+  programs: Program[]
+  loading: boolean
+}
+
+export function ProgramsSection({ programs, loading }: ProgramsSectionProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const cardsPerView = useCardsPerView()
 
-  const programs = useMemo(() => [
-    {
-      image: alumniImages[Math.floor(Math.random() * alumniImages.length)],
-      icon: <GraduationCap className="w-full h-full" />,
-      title: 'Academic Coaching',
-      description: 'There are many variations the off passages of Lorem Ipsum free thing avagtilable, but majority'
-    },
-    {
-      image: alumniImages[Math.floor(Math.random() * alumniImages.length)],
-      icon: (
-        <div className="w-full h-full flex items-center justify-center text-white font-bold text-2xl">
-          A+
-        </div>
-      ),
-      title: 'Model Tests',
-      description: 'There are many variations the off passages of Lorem Ipsum free thing avagtilable, but majority'
-    },
-    {
-      image: alumniImages[Math.floor(Math.random() * alumniImages.length)],
-      icon: <Heart className="w-full h-full" />,
-      title: 'Special Care',
-      description: 'There are many variations the off passages of Lorem Ipsum free thing avagtilable, but majority'
-    },
-    {
-      image: alumniImages[Math.floor(Math.random() * alumniImages.length)],
-      icon: <BookOpen className="w-full h-full" />,
-      title: 'Training & Courses',
-      description: 'There are many variations the off passages of Lorem Ipsum free thing avagtilable, but majority'
-    },
-    {
-      image: alumniImages[Math.floor(Math.random() * alumniImages.length)],
-      icon: <Phone className="w-full h-full" />,
-      title: 'Relevant Contacts',
-      description: 'There are many variations the off passages of Lorem Ipsum free thing avagtilable, but majority'
-    }
-  ], [])
+  if (!loading && programs.length === 0) {
+    return null
+  }
 
   const maxIndex = Math.max(0, programs.length - cardsPerView)
   const clampedIndex = Math.min(currentIndex, maxIndex)
@@ -258,9 +236,23 @@ export function ProgramsSection() {
         {/* Programs Carousel */}
         <div className="relative mb-16 md:mb-24 lg:mb-32 z-10">
           <div className="flex gap-4 md:gap-6 lg:gap-8 overflow-x-auto pb-4 scrollbar-hide touch-pan-x">
-            {visiblePrograms.map((program, index) => (
-              <ProgramCard key={clampedIndex + index} {...program} />
-            ))}
+            {loading
+              ? Array.from({ length: cardsPerView }, (_, index) => (
+                  <div
+                    key={`loading-${index}`}
+                    className="shrink-0 rounded-[10px] w-full max-w-[370px] mx-auto min-h-[320px] md:min-h-[360px] lg:h-[393px] bg-white animate-pulse"
+                    aria-hidden
+                  />
+                ))
+              : visiblePrograms.map((program) => (
+                  <ProgramCard
+                    key={program.id}
+                    image={program.photo_url ?? DEFAULT_PROGRAM_IMAGE}
+                    icon={<ProgramIcon icon={program.icon} />}
+                    title={program.title}
+                    description={program.description}
+                  />
+                ))}
           </div>
         </div>
 

@@ -36,7 +36,7 @@ export function Homepage() {
       <AboutUsSection />
       <OurResponsibilitySection />
       <StatisticsSection stats={data?.stats ?? null} loading={loading} />
-      <ProgramsSection />
+      <ProgramsSection programs={data?.programs?.data ?? []} loading={loading} />
       <GallerySection photos={data?.gallery_photos.data ?? []} loading={loading} />
       <ScholarshipSection />
       <CommunitySection />
