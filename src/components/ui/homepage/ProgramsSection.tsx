@@ -40,7 +40,7 @@ function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
       <div 
         className="absolute h-[50%] min-h-[160px] lg:h-[199px] w-full top-0 left-0 rounded-t-[10px] overflow-hidden"
         style={{
-          backgroundImage: `url(${image})`,
+          backgroundImage: `url(${JSON.stringify(image)})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat'
