@@ -77,20 +77,11 @@ export function MembershipCertificate({ user, signatories }: MembershipCertifica
     ? 'ASSOCIATE' 
     : 'GENERAL'
   
-  // Calculate valid until date: use user.created_at (member since) or current date
-  let startDate: Date
-  try {
-    const parsedDate = user.created_at ? new Date(user.created_at) : new Date()
-    startDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate
-  } catch {
-    startDate = new Date()
-  }
-
-  const issuedDateFormatted = startDate.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  })
+  // The issued-on date is the member's approval date as it reads in Dhaka (YYYY-MM-DD from the API). It is the
+  // same date the signatories were chosen by, and it prints the same wherever the certificate is downloaded.
+  const [issuedYear, issuedMonth, issuedDay] = signatories.date.split('-')
+  const formatDmy = (year: number | string, month: string, day: string) => `${day}/${month}/${year}`
+  const issuedDateFormatted = formatDmy(issuedYear, issuedMonth, issuedDay)
 
   let validUntilText = ''
   if (membershipType === 'LIFETIME') {
@@ -112,14 +103,13 @@ export function MembershipCertificate({ user, signatories }: MembershipCertifica
       }
     }
     
-    // Calculate valid until date from approval date
-    const validUntilDate = new Date(startDate)
-    validUntilDate.setFullYear(validUntilDate.getFullYear() + paymentYears)
-    validUntilText = validUntilDate.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    })
+    // Valid until: the same day and month, paymentYears later (29 Feb rolls to 1 Mar, as Date.setFullYear did)
+    const validUntil = new Date(Date.UTC(Number(issuedYear) + paymentYears, Number(issuedMonth) - 1, Number(issuedDay)))
+    validUntilText = formatDmy(
+      validUntil.getUTCFullYear(),
+      String(validUntil.getUTCMonth() + 1).padStart(2, '0'),
+      String(validUntil.getUTCDate()).padStart(2, '0')
+    )
   }
 
   const accentColor = CERTIFICATE_ACCENT_COLOR
