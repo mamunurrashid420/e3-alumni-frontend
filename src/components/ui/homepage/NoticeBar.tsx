@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Megaphone } from 'lucide-react'
+import { useCallback, useState } from 'react'
 import type { NoticeItem } from '@/types/api'
+import { SETTINGS_DISPLAY_FALLBACK, useSiteSettings } from '@/lib/siteSettings'
 
 interface NoticeBarProps {
   notices: NoticeItem[]
@@ -8,9 +10,27 @@ interface NoticeBarProps {
 }
 
 export function NoticeBar({ notices, loading }: NoticeBarProps) {
-  if (loading || notices.length === 0) {
+  const { settings } = useSiteSettings()
+  const speed = settings?.notice_ticker.speed ?? SETTINGS_DISPLAY_FALLBACK.noticeTickerSpeed
+  const [copyWidth, setCopyWidth] = useState(0)
+  const visible = !loading && notices.length > 0
+
+  // The scroll moves one copy of the notices (half the doubled track) per loop, so a constant speed
+  // in px/s means duration = copy width / speed. Re-measured on resize and when the notices change.
+  const wrapRef = useCallback((wrap: HTMLDivElement | null) => {
+    if (!wrap) return
+    const measure = () => setCopyWidth(wrap.scrollWidth / 2)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(wrap)
+    return () => observer.disconnect()
+  }, [])
+
+  if (!visible) {
     return null
   }
+
+  const duration = copyWidth > 0 && speed > 0 ? copyWidth / speed : 40
 
   return (
     <div className="sticky z-40 top-[100px] sm:top-[122px] lg:top-[132px] w-full bg-[#3B60C9] text-white py-2 md:py-2.5 overflow-hidden border-b border-[#2d4fa8] relative">
@@ -22,7 +42,12 @@ export function NoticeBar({ notices, loading }: NoticeBarProps) {
           </span>
         </div>
         <div className="flex-1 min-w-0 overflow-hidden -ml-2">
-          <div className="notice-scroll-wrap flex gap-8">
+          <div
+            key={notices.map((notice) => notice.id).join(',')}
+            ref={wrapRef}
+            className="notice-scroll-wrap flex gap-8"
+            style={{ animationDuration: `${duration}s` }}
+          >
             {notices.map((notice) => (
               <Link
                 key={notice.id}

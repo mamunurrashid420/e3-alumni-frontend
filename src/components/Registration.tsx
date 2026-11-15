@@ -17,10 +17,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
+import { BATCH_YEAR_OPTIONS } from '@/lib/siteSettings'
 import axios from 'axios'
 import { toast } from 'sonner'
-
-const MIN_PASSING_YEAR = 1969
 
 // Zod schema for form validation
 const PAYMENT_YEAR_OPTIONS = [1, 2, 3, 4, 5, 10, 15, 20]
@@ -959,17 +958,11 @@ export function Registration() {
                                 <SelectValue placeholder="Select JSC year" />
                               </SelectTrigger>
                               <SelectContent>
-                                {Array.from(
-                                  { length: new Date().getFullYear() - MIN_PASSING_YEAR + 1 },
-                                  (_, i) => {
-                                    const year = new Date().getFullYear() - i
-                                    return (
-                                      <SelectItem key={year} value={year.toString()}>
-                                        {year}
-                                      </SelectItem>
-                                    )
-                                  },
-                                )}
+                                {BATCH_YEAR_OPTIONS.map((year) => (
+                                  <SelectItem key={year} value={year.toString()}>
+                                    {year}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           )}
@@ -1000,17 +993,11 @@ export function Registration() {
                                 <SelectValue placeholder="Select SSC year" />
                               </SelectTrigger>
                               <SelectContent>
-                                {Array.from(
-                                  { length: new Date().getFullYear() - MIN_PASSING_YEAR + 1 },
-                                  (_, i) => {
-                                    const year = new Date().getFullYear() - i
-                                    return (
-                                      <SelectItem key={year} value={year.toString()}>
-                                        {year}
-                                      </SelectItem>
-                                    )
-                                  },
-                                )}
+                                {BATCH_YEAR_OPTIONS.map((year) => (
+                                  <SelectItem key={year} value={year.toString()}>
+                                    {year}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                           )}

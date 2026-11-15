@@ -31,6 +31,7 @@ import type {
   JobListResponse,
   JobListing,
   HomepageResponse,
+  SiteSettings,
 } from '@/types/api';
 import { endpoints } from './endpoints';
 import { getCookie, setCookie, removeCookie } from '@/lib/cookie';
@@ -457,6 +458,12 @@ class ApiClient {
   /** Combined homepage data (public). Single request for notices, events, gallery, jobs, news, stats. */
   async getHomepage(): Promise<HomepageResponse> {
     const response = await this.client.get<HomepageResponse>(endpoints.homepage);
+    return response.data;
+  }
+
+  /** Admin-editable site settings (public). */
+  async getSiteSettings(): Promise<{ data: SiteSettings }> {
+    const response = await this.client.get<{ data: SiteSettings }>(endpoints.siteSettings);
     return response.data;
   }
 

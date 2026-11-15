@@ -1,9 +1,12 @@
-import { Linkedin, Youtube, Twitter, Facebook } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import heroImage from '@/assets/alumni/gallery/1.jpg'
+import { SocialLinks } from '@/components/SocialLinks'
+import { useSiteSettings } from '@/lib/siteSettings'
 
 export function HeroSection() {
+  const { settings } = useSiteSettings()
+
   return (
     <section 
       className="relative w-full min-h-[500px] md:min-h-[650px] lg:min-h-[810px]"
@@ -23,43 +26,13 @@ export function HeroSection() {
       </div>
 
       {/* Social Media Icons - Left Side */}
-      <div className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 md:gap-4 z-10 hidden sm:flex">
-        <a 
-          href="https://linkedin.com" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="w-10 h-10 bg-black/80 flex items-center justify-center hover:bg-black transition-colors"
-          aria-label="LinkedIn"
-        >
-          <Linkedin className="w-5 h-5 text-white" />
-        </a>
-        <a 
-          href="https://youtube.com" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="w-10 h-10 bg-black/80 flex items-center justify-center hover:bg-black transition-colors"
-          aria-label="YouTube"
-        >
-          <Youtube className="w-5 h-5 text-white" />
-        </a>
-        <a 
-          href="https://twitter.com" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="w-10 h-10 bg-black/80 flex items-center justify-center hover:bg-black transition-colors"
-          aria-label="Twitter"
-        >
-          <Twitter className="w-5 h-5 text-white" />
-        </a>
-        <a 
-          href="https://facebook.com" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="w-10 h-10 bg-black/80 flex items-center justify-center hover:bg-black transition-colors"
-          aria-label="Facebook"
-        >
-          <Facebook className="w-5 h-5 text-white" />
-        </a>
+      <div className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 flex-col gap-2 md:gap-4 z-10 hidden sm:flex empty:hidden">
+        <SocialLinks
+          social={settings?.social}
+          order={['linkedin_url', 'youtube_url', 'twitter_url', 'facebook_url']}
+          linkClassName="w-10 h-10 bg-black/80 flex items-center justify-center hover:bg-black transition-colors"
+          iconClassName="w-5 h-5 text-white"
+        />
       </div>
 
       {/* Main Content - Centered */}

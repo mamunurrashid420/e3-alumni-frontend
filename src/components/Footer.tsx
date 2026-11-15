@@ -1,8 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { Facebook, Linkedin, Youtube, Twitter, MapPin, Phone, Mail, ChevronsRight } from 'lucide-react'
+import { MapPin, Phone, Mail, ChevronsRight } from 'lucide-react'
 import logoImage from '@/assets/alumni/logo.jpg'
+import { SocialLinks } from '@/components/SocialLinks'
+import { useSiteSettings } from '@/lib/siteSettings'
 
 export function Footer() {
+  const { settings } = useSiteSettings()
+  const sponsorLine = settings?.footer.sponsor_line?.trim()
+
   return (
     <footer className="bg-[#231F40] flex flex-col w-full">
       <div className="grid grid-cols-4 gap-[44px] py-[68px] px-[320px] pb-[44px] flex-1 max-[1920px]:gap-8 max-[1920px]:py-16 max-[1920px]:px-8 max-[1536px]:px-6 max-[1280px]:grid-cols-2 max-[1280px]:gap-8 max-[1280px]:py-14 max-[1024px]:gap-6 max-[1024px]:py-12 max-[1024px]:px-5 max-md:grid-cols-1 max-md:gap-6 max-md:py-10 max-md:px-4 max-[640px]:py-8 max-[640px]:px-3 max-[640px]:gap-5">
@@ -21,43 +26,17 @@ export function Footer() {
             <p className="font-['Roboto'] font-normal text-base leading-6 text-white opacity-90 max-w-full max-[1024px]:text-sm max-[640px]:text-xs max-[640px]:leading-5">
               Jahapur Secondary School Alumni Association (JSSAA) .
             </p>
-            <div className="flex gap-3 mt-3 max-md:gap-2 max-[640px]:gap-2">
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-white/10 rounded-sm flex items-center justify-center text-white transition-all duration-200 hover:bg-white/20 hover:-translate-y-0.5 no-underline max-[640px]:w-8 max-[640px]:h-8"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-5 h-5 max-[640px]:w-4 max-[640px]:h-4" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-white/10 rounded-sm flex items-center justify-center text-white transition-all duration-200 hover:bg-white/20 hover:-translate-y-0.5 no-underline max-[640px]:w-8 max-[640px]:h-8"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-5 h-5 max-[640px]:w-4 max-[640px]:h-4" />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-white/10 rounded-sm flex items-center justify-center text-white transition-all duration-200 hover:bg-white/20 hover:-translate-y-0.5 no-underline max-[640px]:w-8 max-[640px]:h-8"
-                aria-label="YouTube"
-              >
-                <Youtube className="w-5 h-5 max-[640px]:w-4 max-[640px]:h-4" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-white/10 rounded-sm flex items-center justify-center text-white transition-all duration-200 hover:bg-white/20 hover:-translate-y-0.5 no-underline max-[640px]:w-8 max-[640px]:h-8"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-5 h-5 max-[640px]:w-4 max-[640px]:h-4" />
-              </a>
+            {sponsorLine && (
+              <p className="font-['Roboto'] font-normal text-sm leading-6 text-white opacity-80 max-w-full wrap-break-word max-[640px]:text-xs max-[640px]:leading-5">
+                {sponsorLine}
+              </p>
+            )}
+            <div className="flex gap-3 mt-3 max-md:gap-2 max-[640px]:gap-2 empty:hidden">
+              <SocialLinks
+                social={settings?.social}
+                linkClassName="w-10 h-10 bg-white/10 rounded-sm flex items-center justify-center text-white transition-all duration-200 hover:bg-white/20 hover:-translate-y-0.5 no-underline max-[640px]:w-8 max-[640px]:h-8"
+                iconClassName="w-5 h-5 max-[640px]:w-4 max-[640px]:h-4"
+              />
             </div>
           </div>
         </div>

@@ -397,4 +397,61 @@ export interface HomepageResponse {
   jobs: JobListResponse;
   news: NewsListResponse;
   stats: HomepageStats;
+  programs: { data: Program[] };
+}
+
+// Site settings (GET /api/site-settings; edited by super admins in the admin)
+export interface LeadershipMessage {
+  name: string | null;
+  title: string | null;
+  closing: string | null;
+  message_html: string | null;
+  photo_url: string | null;
+}
+
+export interface SiteSettings {
+  leadership: {
+    president: LeadershipMessage;
+    secretary_general: LeadershipMessage;
+  };
+  notice_ticker: {
+    speed: number;
+  };
+  payment: {
+    bkash_number: string | null;
+    bank_name: string | null;
+    bank_branch: string | null;
+    bank_account_name: string | null;
+    bank_account_number: string | null;
+  };
+  footer: {
+    sponsor_line: string | null;
+  };
+  social: {
+    facebook_url: string | null;
+    linkedin_url: string | null;
+    youtube_url: string | null;
+    twitter_url: string | null;
+  };
+}
+
+// Homepage "Our Programs" cards
+export type ProgramIconKey =
+  | 'graduation-cap'
+  | 'a-plus'
+  | 'heart'
+  | 'book-open'
+  | 'phone'
+  | 'trophy'
+  | 'users'
+  | 'laptop';
+
+export interface Program {
+  id: number;
+  title: string;
+  description: string;
+  icon: ProgramIconKey;
+  photo_url: string | null;
+  is_visible: boolean;
+  sort_order: number;
 }

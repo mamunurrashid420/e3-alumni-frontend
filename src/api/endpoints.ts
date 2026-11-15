@@ -46,6 +46,9 @@ export const endpoints = {
 
   // Homepage (public) – combined data for homepage
   homepage: `${API_BASE}/homepage`,
+
+  // Site settings (public): leadership messages, ticker speed, payment details, footer and social links
+  siteSettings: `${API_BASE}/site-settings`,
   stats: `${API_BASE}/stats`,
   galleryPhotos: `${API_BASE}/gallery-photos`,
   notices: `${API_BASE}/notices`,
