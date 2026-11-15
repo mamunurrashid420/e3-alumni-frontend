@@ -227,6 +227,7 @@ export interface ConveningCommitteeMember {
 
 export interface AdvisoryBodyMember {
   id: number;
+  committee_term_id: number;
   name: string;
   mobile_number: string | null;
   designation: string | null;
@@ -262,6 +263,36 @@ export interface BatchRepresentative {
 
 export interface AboutListResponse<T> {
   data: T[];
+}
+
+export interface CommitteeTerm {
+  id: number;
+  label: string;
+  starts_on: string;
+  ends_on: string;
+  is_current: boolean;
+}
+
+/** A committee list for one term; `term` is null when no terms exist. */
+export interface TermRoster<T> {
+  term: CommitteeTerm | null;
+  data: T[];
+}
+
+export interface ExecutiveCommitteeEntry {
+  id: number;
+  committee_term_id: number;
+  user_id: number | null;
+  name: string | null;
+  photo: string | null;
+  post: { id: number; name: string } | null;
+  member_id: string | null;
+  profession: string | null;
+  institute: string | null;
+  served_from: string;
+  served_to: string;
+  show_in_archive: boolean;
+  sort_order: number;
 }
 
 export type EventStatus = 'draft' | 'open' | 'closed';

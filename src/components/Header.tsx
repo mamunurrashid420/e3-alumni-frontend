@@ -33,7 +33,7 @@ export function Header() {
     { label: 'Mission & Vision', href: '/about/mission-vision' },
     { label: 'Messages from the President & Secretary General', href: '/about/president' },
     { label: 'Executive Members', href: '/about/executive-members' },
-    { label: 'Convening Committee', href: '/about/convening-committee' },
+    { label: 'Founding Convening Committee', href: '/about/convening-committee' },
     { label: 'Advisory Body', href: '/about/advisory-body' },
     { label: 'Honor Board', href: '/about/honor-board' },
     { label: 'Batch Representatives', href: '/about/batch-representatives' },

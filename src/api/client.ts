@@ -17,6 +17,9 @@ import type {
   HonorBoardEntry,
   BatchRepresentative,
   AboutListResponse,
+  CommitteeTerm,
+  ExecutiveCommitteeEntry,
+  TermRoster,
   Download,
   Event,
   EventListResponse,
@@ -298,10 +301,24 @@ class ApiClient {
     return response.data;
   }
 
-  async getAdvisoryBody(): Promise<AboutListResponse<AdvisoryBodyMember>> {
-    const response = await this.client.get<AboutListResponse<AdvisoryBodyMember>>(
-      endpoints.advisoryBody
+  async getAdvisoryBody(term?: number): Promise<TermRoster<AdvisoryBodyMember>> {
+    const response = await this.client.get<TermRoster<AdvisoryBodyMember>>(
+      endpoints.advisoryBody,
+      { params: term ? { term } : {} }
     );
+    return response.data;
+  }
+
+  async getExecutiveCommittee(term?: number): Promise<TermRoster<ExecutiveCommitteeEntry>> {
+    const response = await this.client.get<TermRoster<ExecutiveCommitteeEntry>>(
+      endpoints.executiveCommittee,
+      { params: term ? { term } : {} }
+    );
+    return response.data;
+  }
+
+  async getCommitteeTerms(): Promise<{ data: CommitteeTerm[] }> {
+    const response = await this.client.get<{ data: CommitteeTerm[] }>(endpoints.committeeTerms);
     return response.data;
   }
 

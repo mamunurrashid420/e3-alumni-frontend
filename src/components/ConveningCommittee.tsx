@@ -22,9 +22,9 @@ export function ConveningCommittee() {
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
           <div className="bg-primary-custom text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">Convening Committee</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">Founding Convening Committee</h1>
             <p className="text-sm sm:text-base mt-1 opacity-90">
-              Convening Committee members
+              Founding Convening Committee members
             </p>
           </div>
           <div className="p-4 sm:p-6 overflow-x-auto">

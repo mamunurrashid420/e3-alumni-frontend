@@ -1,31 +1,64 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { apiClient } from '@/api/client'
-import type { AdvisoryBodyMember } from '@/types/api'
+import type { AdvisoryBodyMember, CommitteeTerm, TermRoster } from '@/types/api'
+import { PreviousCommittees } from '@/components/PreviousCommittees'
 
-export function AdvisoryBody() {
-  const [items, setItems] = useState<AdvisoryBodyMember[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+export function AdvisoryBody({ term: termId }: { term?: number }) {
+  const [terms, setTerms] = useState<CommitteeTerm[]>([])
+  // The last response, tagged with the term it was for, so a stale one never shows.
+  const [result, setResult] = useState<{
+    termId?: number
+    roster?: TermRoster<AdvisoryBodyMember>
+    error?: string
+  } | null>(null)
 
   useEffect(() => {
     apiClient
-      .getAdvisoryBody()
-      .then((res) => {
-        setItems(res.data)
-      })
-      .catch(() => setError('Failed to load data'))
-      .finally(() => setLoading(false))
+      .getCommitteeTerms()
+      .then((res) => setTerms(res.data))
+      .catch(() => setTerms([]))
   }, [])
+
+  useEffect(() => {
+    let stale = false
+    apiClient
+      .getAdvisoryBody(termId)
+      .then((roster) => {
+        if (!stale) setResult({ termId, roster })
+      })
+      .catch(() => {
+        if (!stale) setResult({ termId, error: 'Failed to load data' })
+      })
+    return () => {
+      stale = true
+    }
+  }, [termId])
+
+  const loading = result === null || result.termId !== termId
+  const error = loading ? null : result.error ?? null
+  const items = loading ? [] : result.roster?.data ?? []
+  const term = loading ? null : result.roster?.term ?? null
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
           <div className="bg-primary-custom text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">Advisory Body</h1>
-            <p className="text-sm sm:text-base mt-1 opacity-90">
-              Advisory Body members
-            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold">
+              Advisory Body{term ? ` ${term.label}` : ''}
+            </h1>
+            {term != null && !term.is_current ? (
+              <Link
+                to="/about/advisory-body"
+                search={{ term: undefined }}
+                className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
+              >
+                ← Current advisory body
+              </Link>
+            ) : (
+              <p className="text-sm sm:text-base mt-1 opacity-90">Advisory Body members</p>
+            )}
           </div>
           <div className="p-4 sm:p-6 overflow-x-auto">
             {loading && (
@@ -36,7 +69,10 @@ export function AdvisoryBody() {
             {error && (
               <p className="text-center py-8 text-red-600">{error}</p>
             )}
-            {!loading && !error && items.length === 0 && (
+            {!loading && !error && term == null && (
+              <p className="text-center py-8 text-black">No committee to display.</p>
+            )}
+            {!loading && !error && term != null && items.length === 0 && (
               <p className="text-center py-8 text-black">No members to display.</p>
             )}
             {!loading && !error && items.length > 0 && (
@@ -78,6 +114,9 @@ export function AdvisoryBody() {
                   </article>
                 ))}
               </div>
+            )}
+            {!loading && (
+              <PreviousCommittees terms={terms} basePath="/about/advisory-body" shownTermId={term?.id ?? null} />
             )}
           </div>
         </div>

@@ -110,11 +110,17 @@ const missionVisionRoute = createRoute({
 const executiveMembersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about/executive-members',
-  component: () => (
-    <HomepageLayout>
-      <ExecutiveMembers />
-    </HomepageLayout>
-  ),
+  validateSearch: (search: Record<string, unknown>) => ({
+    term: search?.term ? Number(search.term) || undefined : undefined,
+  }),
+  component: function ExecutiveMembersPage() {
+    const { term } = executiveMembersRoute.useSearch()
+    return (
+      <HomepageLayout>
+        <ExecutiveMembers term={term} />
+      </HomepageLayout>
+    )
+  },
 })
 
 // Convening Committee route
@@ -132,11 +138,17 @@ const conveningCommitteeRoute = createRoute({
 const advisoryBodyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about/advisory-body',
-  component: () => (
-    <HomepageLayout>
-      <AdvisoryBody />
-    </HomepageLayout>
-  ),
+  validateSearch: (search: Record<string, unknown>) => ({
+    term: search?.term ? Number(search.term) || undefined : undefined,
+  }),
+  component: function AdvisoryBodyPage() {
+    const { term } = advisoryBodyRoute.useSearch()
+    return (
+      <HomepageLayout>
+        <AdvisoryBody term={term} />
+      </HomepageLayout>
+    )
+  },
 })
 
 // Honor Board route
