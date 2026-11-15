@@ -10,7 +10,6 @@ import { About } from '@/components/About'
 import { Scholarship } from '@/components/Scholarship'
 import { PrivacyPolicy } from '@/components/PrivacyPolicy'
 import { MessageFromPresident } from '@/components/MessageFromPresident'
-import { MessageFromGeneralSecretary } from '@/components/MessageFromGeneralSecretary'
 import { History } from '@/components/History'
 import { MissionAndVision } from '@/components/MissionAndVision'
 import { NewsAndEvents } from '@/components/NewsAndEvents'
@@ -73,13 +72,13 @@ const presidentMessageRoute = createRoute({
   ),
 })
 
-// Message from Secretary General route
+// Old Secretary General link: both messages are now on one page
 const secretaryMessageRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about/secretary',
   component: () => (
     <HomepageLayout>
-      <MessageFromGeneralSecretary />
+      <MessageFromPresident />
     </HomepageLayout>
   ),
 })
