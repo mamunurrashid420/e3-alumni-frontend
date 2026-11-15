@@ -162,6 +162,9 @@ export function ForgotPassword() {
                   }}
                   disabled={sending}
                   autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
               </div>
 

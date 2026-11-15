@@ -84,6 +84,9 @@ export function Login() {
                 id="emailOrPhone"
                 type="text"
                 placeholder="Enter email/phone"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={emailOrPhone}
                 onChange={(e) => {
                   setEmailOrPhone(e.target.value)
