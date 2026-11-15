@@ -13,16 +13,19 @@ const signatureTextStyle = {
   fontFamily: 'Arial, sans-serif',
 } as const
 
-/** One signature column: the signature image (if uploaded) above the line, then name, post and association. */
-function SignatureBlock({ signatory, title }: { signatory: Signatory; title: string }) {
+/**
+ * One signature column: the signature image (if uploaded) above the line, then name, post and association.
+ * When either column has a signature, both reserve the same image height so their lines and names stay level.
+ */
+function SignatureBlock({ signatory, title, reserveSignatureSpace }: { signatory: Signatory; title: string; reserveSignatureSpace: boolean }) {
   return (
     <div style={{ textAlign: 'center' }}>
-      {signatory.signature && (
-        <img
-          src={signatory.signature}
-          alt=""
-          style={{ display: 'block', maxHeight: '18mm', maxWidth: '180px', margin: '0 auto 1mm' }}
-        />
+      {reserveSignatureSpace && (
+        <div style={{ height: '18mm', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', marginBottom: '1mm' }}>
+          {signatory.signature && (
+            <img src={signatory.signature} alt="" style={{ display: 'block', maxHeight: '18mm', maxWidth: '180px' }} />
+          )}
+        </div>
       )}
       <div
         style={{
@@ -49,6 +52,7 @@ function SignatureBlock({ signatory, title }: { signatory: Signatory; title: str
 export function MembershipCertificate({ user, signatories }: MembershipCertificateProps) {
   const profile = user.profile
   const bothSigned = Boolean(signatories.president.signature && signatories.secretary_general.signature)
+  const anySigned = Boolean(signatories.president.signature || signatories.secretary_general.signature)
 
   const memberName = user.name || 'N/A'
   const memberId = user.member_id || 'N/A'
@@ -339,8 +343,8 @@ export function MembershipCertificate({ user, signatories }: MembershipCertifica
               marginBottom: '3mm',
             }}
           >
-            <SignatureBlock signatory={signatories.secretary_general} title="Secretary General" />
-            <SignatureBlock signatory={signatories.president} title="President" />
+            <SignatureBlock signatory={signatories.secretary_general} title="Secretary General" reserveSignatureSpace={anySigned} />
+            <SignatureBlock signatory={signatories.president} title="President" reserveSignatureSpace={anySigned} />
           </div>
           
           {/* Issued Date */}
