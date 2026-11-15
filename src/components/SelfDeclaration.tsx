@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { apiClient } from '@/api/client'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
-import type { MemberType } from '@/types/api'
+import type { MemberType, MySelfDeclaration } from '@/types/api'
 
 // Custom debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -52,6 +52,9 @@ export function SelfDeclaration() {
   const [memberTypes, setMemberTypes] = useState<MemberType[]>([])
   const [loadingTypes, setLoadingTypes] = useState(true)
   const [signatureFile, setSignatureFile] = useState<File | null>(null)
+  // The term open for filing and this member's declaration in it; null while loading.
+  const [mine, setMine] = useState<MySelfDeclaration | null>(null)
+  const [mineError, setMineError] = useState(false)
   const user = useAuthStore((state) => state.user)
   const hasLoadedData = useRef(false)
   const hasFetchedUser = useRef(false)
@@ -161,13 +164,24 @@ export function SelfDeclaration() {
     }
   }, [success])
 
-  // Check if user already has secondary member type (only show once)
+  // Load the open committee term and this member's declaration in it (again after submitting)
   useEffect(() => {
-    if (user?.secondary_member_type_id && !success) {
-      // Only show toast if we haven't already shown success message
-      toast.info('আপনার ইতিমধ্যে একটি সেকেন্ডারি সদস্য প্রকার নির্ধারিত রয়েছে')
+    let stale = false
+    apiClient
+      .getMySelfDeclaration()
+      .then((res) => {
+        if (!stale) {
+          setMine(res)
+          setMineError(false)
+        }
+      })
+      .catch(() => {
+        if (!stale) setMineError(true)
+      })
+    return () => {
+      stale = true
     }
-  }, [user?.secondary_member_type_id, success])
+  }, [success])
 
   // Pre-populate member number from user data
   useEffect(() => {
@@ -177,13 +191,8 @@ export function SelfDeclaration() {
   }, [user?.member_id, templateMemberNumber, setValue])
 
   const onSubmit = async (data: SelfDeclarationFormData) => {
-    if (user?.secondary_member_type_id) {
-      toast.error('আপনার ইতিমধ্যে একটি সেকেন্ডারি সদস্য প্রকার নির্ধারিত রয়েছে')
-      return
-    }
-
-    // Check if user already has a pending self-declaration
-    if (user?.latest_self_declaration?.status === 'PENDING') {
+    // Check if user already has a pending self-declaration for this term
+    if (mine?.declaration?.status === 'PENDING') {
       toast.error('আপনার একটি স্ব-ঘোষণাপত্র ইতিমধ্যে পর্যালোচনার অপেক্ষায় রয়েছে')
       return
     }
@@ -230,17 +239,48 @@ export function SelfDeclaration() {
     }
   }
 
-  // Check if user already has a secondary member type
-  if (user?.secondary_member_type_id) {
+  const declaration = mine?.declaration ?? null
+
+  if (mine === null && !mineError) {
+    return (
+      <div className="flex justify-center py-12">
+        <div className="w-8 h-8 border-4 border-gray-200 border-t-primary-custom rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  if (mineError) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center text-black">
+          তথ্য লোড করা যায়নি। অনুগ্রহ করে পৃষ্ঠাটি আবার লোড করুন।
+        </div>
+      </div>
+    )
+  }
+
+  // No committee term is running today: filing opens when the next term starts
+  if (!mine?.term) {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
           <AlertCircle className="w-12 h-12 text-yellow-600 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-black mb-2">
-            ইতিমধ্যে সেকেন্ডারি সদস্য প্রকার নির্ধারিত
-          </h2>
+          <h2 className="text-xl font-semibold text-black mb-2">স্ব-ঘোষণাপত্র এখনো চালু হয়নি</h2>
+          <p className="text-black">পরবর্তী কমিটির স্ব-ঘোষণাপত্র এখনো চালু হয়নি।</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (declaration?.status === 'APPROVED') {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+          <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-black mb-2">স্ব-ঘোষণাপত্র অনুমোদিত</h2>
           <p className="text-black">
-            আপনার ইতিমধ্যে একটি সেকেন্ডারি সদস্য প্রকার নির্ধারিত রয়েছে। নতুন স্ব-ঘোষণাপত্র জমা দেওয়ার প্রয়োজন নেই।
+            {mine.term.label} কমিটির জন্য আপনার স্ব-ঘোষণাপত্র অনুমোদিত হয়েছে। পদবী:{' '}
+            {declaration.secondary_member_type?.name ?? '—'}
           </p>
         </div>
       </div>
@@ -248,7 +288,7 @@ export function SelfDeclaration() {
   }
 
   // Check if user has a pending self-declaration
-  if (user?.latest_self_declaration?.status === 'PENDING') {
+  if (declaration?.status === 'PENDING') {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
@@ -260,9 +300,9 @@ export function SelfDeclaration() {
             আপনার একটি স্ব-ঘোষণাপত্র ইতিমধ্যে জমা দেওয়া হয়েছে এবং এটি প্রশাসক কর্তৃক পর্যালোচনার অপেক্ষায় রয়েছে। 
             পর্যালোচনা সম্পন্ন হলে আপনাকে অবহিত করা হবে।
           </p>
-          {user.latest_self_declaration.date && (
+          {declaration.date && (
             <p className="text-sm text-black/70">
-              জমা দেওয়ার তারিখ: {new Date(user.latest_self_declaration.date).toLocaleDateString('bn-BD')}
+              জমা দেওয়ার তারিখ: {new Date(declaration.date).toLocaleDateString('bn-BD')}
             </p>
           )}
         </div>
@@ -286,7 +326,7 @@ export function SelfDeclaration() {
     )
   }
 
-  const hasRejectedDeclaration = user?.latest_self_declaration?.status === 'REJECTED'
+  const hasRejectedDeclaration = declaration?.status === 'REJECTED'
 
   return (
     <div className="max-w-4xl mx-auto p-6">
@@ -302,10 +342,10 @@ export function SelfDeclaration() {
               <p className="text-sm text-black mb-2">
                 আপনার পূর্ববর্তী স্ব-ঘোষণাপত্র প্রত্যাখ্যান করা হয়েছে। আপনি একটি নতুন স্ব-ঘোষণাপত্র জমা দিতে পারেন।
               </p>
-              {user.latest_self_declaration.rejected_reason && (
+              {declaration?.rejected_reason && (
                 <div className="mt-2 p-3 bg-white rounded border border-red-200">
                   <p className="text-xs font-semibold text-black mb-1">প্রত্যাখ্যানের কারণ:</p>
-                  <p className="text-xs text-black">{user.latest_self_declaration.rejected_reason}</p>
+                  <p className="text-xs text-black">{declaration.rejected_reason}</p>
                 </div>
               )}
             </div>
@@ -322,6 +362,7 @@ export function SelfDeclaration() {
           <p className="text-sm text-black">
             জাহাপুর মাধ্যমিক বিদ্যালয় অ্যালামনাই অ্যাসোসিয়েশন (JSSAA)
           </p>
+          <p className="text-sm font-medium text-black mt-2">কমিটির মেয়াদ: {mine.term.label}</p>
         </div>
 
         {/* Declaration Text */}

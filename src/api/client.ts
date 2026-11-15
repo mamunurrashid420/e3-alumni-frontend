@@ -19,6 +19,7 @@ import type {
   AboutListResponse,
   CommitteeTerm,
   ExecutiveCommitteeEntry,
+  MySelfDeclaration,
   TermRoster,
   Download,
   Event,
@@ -314,6 +315,11 @@ class ApiClient {
       endpoints.executiveCommittee,
       { params: term ? { term } : {} }
     );
+    return response.data;
+  }
+
+  async getMySelfDeclaration(): Promise<MySelfDeclaration> {
+    const response = await this.client.get<MySelfDeclaration>(endpoints.mySelfDeclaration);
     return response.data;
   }
 

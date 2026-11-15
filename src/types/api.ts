@@ -113,6 +113,8 @@ export interface User {
   secondary_member_type_id: number | null;
   secondary_member_type?: MemberType | null;
   latest_self_declaration?: SelfDeclaration | null;
+  /** Post(s) held in the current committee term, serving today. */
+  current_posts?: string[];
   member_id: string | null;
   membership_expires_at: string | null;
   email_verified_at: string | null;
@@ -277,6 +279,12 @@ export interface CommitteeTerm {
 export interface TermRoster<T> {
   term: CommitteeTerm | null;
   data: T[];
+}
+
+/** GET /user/self-declaration: the term open for filing and the member's latest declaration in it. */
+export interface MySelfDeclaration {
+  term: CommitteeTerm | null;
+  declaration: SelfDeclaration | null;
 }
 
 export interface ExecutiveCommitteeEntry {

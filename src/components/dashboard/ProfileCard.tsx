@@ -24,7 +24,7 @@ export function ProfileCard() {
   const initials = getInitials(userName)
   const memberId = user?.member_id || 'N/A'
   const primaryMemberType = user?.primary_member_type || 'N/A'
-  const secondaryMemberType = user?.secondary_member_type
+  const currentPosts = user?.current_posts ?? []
   const photoUrl = user?.profile?.photo ?? null
 
   const membershipExpiresLabel = user?.membership_expires_at
@@ -123,9 +123,7 @@ export function ProfileCard() {
         </p>
         <div className="text-xs md:text-sm text-black/60">
           <p>{primaryMemberType}</p>
-          {secondaryMemberType && (
-            <p className="mt-1">{secondaryMemberType.name}</p>
-          )}
+          {currentPosts.length > 0 && <p className="mt-1">{currentPosts.join(', ')}</p>}
         </div>
       </div>
     </div>
