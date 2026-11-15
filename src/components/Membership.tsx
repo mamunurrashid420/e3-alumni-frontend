@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { apiClient } from '@/api/client'
 import type { PublicMember } from '@/types/api'
@@ -35,6 +37,10 @@ function getStatusButtonColor(type: string | null): string {
 export function Membership() {
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(PAGE_SIZE_OPTIONS[0])
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [batchYear, setBatchYear] = useState<number | undefined>(undefined)
+  const [batchYears, setBatchYears] = useState<number[]>([])
   const [data, setData] = useState<{
     members: PublicMember[]
     meta: { current_page: number; last_page: number; total: number; per_page: number }
@@ -44,11 +50,29 @@ export function Membership() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    apiClient
+      .getMemberBatchYears()
+      .then(setBatchYears)
+      .catch(() => setBatchYears([]))
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim())
+      setPage(1)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  useEffect(() => {
+    // Ignore a response that arrives after the filters have changed again.
+    let stale = false
     setLoading(true)
     setError(null)
     apiClient
-      .getMembers({ page, per_page: perPage })
+      .getMembers({ page, per_page: perPage, search: debouncedSearch || undefined, batch_year: batchYear })
       .then((res) => {
+        if (stale) return
         setData({
           members: res.data,
           meta: res.meta,
@@ -56,17 +80,29 @@ export function Membership() {
         })
       })
       .catch((err) => {
+        if (stale) return
         setError(err?.message ?? 'Failed to load members.')
       })
       .finally(() => {
-        setLoading(false)
+        if (!stale) setLoading(false)
       })
-  }, [page, perPage])
+    return () => {
+      stale = true
+    }
+  }, [page, perPage, debouncedSearch, batchYear])
 
   const meta = data?.meta
   const members = data?.members ?? []
   const hasPrev = !!data?.links.prev
   const hasNext = !!data?.links.next
+  const isFiltered = debouncedSearch !== '' || batchYear !== undefined
+
+  const clearFilters = () => {
+    setSearch('')
+    setDebouncedSearch('')
+    setBatchYear(undefined)
+    setPage(1)
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16 max-w-7xl">
@@ -84,6 +120,49 @@ export function Membership() {
         </p>
       </div>
 
+      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name or membership no."
+            aria-label="Search members by name or membership number"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            className="pl-9 h-10"
+          />
+        </div>
+        <div className="flex items-center gap-3">
+          <Select
+            value={batchYear === undefined ? 'all' : String(batchYear)}
+            onValueChange={(value) => {
+              setBatchYear(value === 'all' ? undefined : Number(value))
+              setPage(1)
+            }}
+          >
+            <SelectTrigger aria-label="Filter by batch" className="w-full md:w-44 h-10">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              <SelectItem value="all">All batches</SelectItem>
+              {batchYears.map((year) => (
+                <SelectItem key={year} value={String(year)}>
+                  Batch {year}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isFiltered && (
+            <Button variant="outline" onClick={clearFilters} className="h-10 shrink-0">
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
+
       {loading && (
         <div className="flex justify-center py-12">
           <p className="text-[#021E40]">Loading members…</p>
@@ -98,7 +177,7 @@ export function Membership() {
 
       {!loading && !error && members.length === 0 && (
         <div className="rounded-lg border border-gray-200 bg-gray-50 p-8 text-center text-[#021E40]">
-          No members to display.
+          {isFiltered ? 'No members match your search.' : 'No members to display.'}
         </div>
       )}
 

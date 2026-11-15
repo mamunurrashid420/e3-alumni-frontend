@@ -28,6 +28,7 @@ export const endpoints = {
 
   // About Us (public)
   members: `${API_BASE}/about/members`,
+  memberBatchYears: `${API_BASE}/about/members/batch-years`,
   conveningCommittee: `${API_BASE}/about/convening-committee`,
   advisoryBody: `${API_BASE}/about/advisory-body`,
   honorBoard: `${API_BASE}/about/honor-board`,

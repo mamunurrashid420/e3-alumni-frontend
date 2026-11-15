@@ -465,12 +465,19 @@ class ApiClient {
     primary_member_type?: string;
     has_secondary_type?: boolean;
     secondary_member_type_id?: number;
+    batch_year?: number;
   }): Promise<PaginatedResponse<PublicMember>> {
     const response = await this.client.get<PaginatedResponse<PublicMember>>(
       endpoints.members,
       { params }
     );
     return response.data;
+  }
+
+  /** Batch years (SSC, or JSC when there is no SSC) that listed members belong to, newest first. */
+  async getMemberBatchYears(): Promise<number[]> {
+    const response = await this.client.get<{ data: number[] }>(endpoints.memberBatchYears);
+    return response.data.data;
   }
 
   /** Public scholarships list (active only, no auth required). */
