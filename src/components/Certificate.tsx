@@ -5,6 +5,7 @@ import { MembershipCertificate } from './certificate/MembershipCertificate'
 import { useAuthStore } from '@/stores/authStore'
 import { generateCertificate } from '@/lib/certificateGenerator'
 import { apiClient } from '@/api/client'
+import type { CertificateSignatories } from '@/types/api'
 import { toast } from 'sonner'
 import { Button } from './ui/button'
 
@@ -12,6 +13,8 @@ export function Certificate() {
   const navigate = useNavigate()
   const { fetchUser, isLoading, user } = useAuthStore()
   const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false)
+  const [signatories, setSignatories] = useState<CertificateSignatories | null>(null)
+  const [signatoriesError, setSignatoriesError] = useState(false)
   const hasInitializedRef = useRef(false)
 
   useEffect(() => {
@@ -38,6 +41,25 @@ export function Certificate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount
 
+  // Who signs this member's certificate (the President and Secretary General on its issued-on date)
+  useEffect(() => {
+    if (!apiClient.isAuthenticated()) {
+      return
+    }
+    let stale = false
+    apiClient
+      .getCertificateSignatories()
+      .then((res) => {
+        if (!stale) setSignatories(res)
+      })
+      .catch(() => {
+        if (!stale) setSignatoriesError(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [])
+
   const handleDownloadCertificate = async () => {
     if (!user) {
       toast.error('User data not available. Please try again.')
@@ -51,7 +73,11 @@ export function Certificate() {
 
     setIsGeneratingCertificate(true)
     try {
-      await generateCertificate(user)
+      if (!signatories) {
+        toast.error('Certificate signatories are not loaded yet. Please try again.')
+        return
+      }
+      await generateCertificate(user, signatories)
       toast.success('Certificate downloaded successfully!')
     } catch (error) {
       console.error('Certificate generation error:', error)
@@ -65,7 +91,15 @@ export function Certificate() {
     }
   }
 
-  if (isLoading) {
+  if (signatoriesError) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <p className="text-red-600">Could not load the certificate signatories. Please refresh the page.</p>
+      </div>
+    )
+  }
+
+  if (isLoading || !signatories) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
@@ -113,7 +147,7 @@ export function Certificate() {
             minHeight: '210mm',
           }}
         >
-          <MembershipCertificate user={user} />
+          <MembershipCertificate user={user} signatories={signatories} />
         </div>
       </div>
     </div>

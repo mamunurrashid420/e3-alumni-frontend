@@ -1,14 +1,54 @@
-import type { User } from '@/types/api'
+import type { CertificateSignatories, Signatory, User } from '@/types/api'
 import logoImage from '@/assets/alumni/logo.jpg'
 import backgroundImage from '@/assets/alumni/gallery/1.jpg'
 import { CERTIFICATE_ACCENT_COLOR } from '@/components/certificate/certificateTheme'
 
 interface MembershipCertificateProps {
   user: User
+  signatories: CertificateSignatories
 }
 
-export function MembershipCertificate({ user }: MembershipCertificateProps) {
+const signatureTextStyle = {
+  color: '#000000',
+  fontFamily: 'Arial, sans-serif',
+} as const
+
+/** One signature column: the signature image (if uploaded) above the line, then name, post and association. */
+function SignatureBlock({ signatory, title }: { signatory: Signatory; title: string }) {
+  return (
+    <div style={{ textAlign: 'center' }}>
+      {signatory.signature && (
+        <img
+          src={signatory.signature}
+          alt=""
+          style={{ display: 'block', maxHeight: '18mm', maxWidth: '180px', margin: '0 auto 1mm' }}
+        />
+      )}
+      <div
+        style={{
+          borderTop: '1px solid #000',
+          width: '180px',
+          marginBottom: '4mm',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+        }}
+      />
+      {signatory.name && (
+        <p style={{ ...signatureTextStyle, fontSize: '13px', fontWeight: 'bold', marginBottom: '2mm' }}>
+          {signatory.name}
+        </p>
+      )}
+      <p style={{ ...signatureTextStyle, fontSize: '11px', marginBottom: '1mm' }}>{title}</p>
+      <p style={{ ...signatureTextStyle, fontSize: '11px' }}>
+        Jahapur Secondary School Alumni Association (JSSAA)
+      </p>
+    </div>
+  )
+}
+
+export function MembershipCertificate({ user, signatories }: MembershipCertificateProps) {
   const profile = user.profile
+  const bothSigned = Boolean(signatories.president.signature && signatories.secretary_general.signature)
 
   const memberName = user.name || 'N/A'
   const memberId = user.member_id || 'N/A'
@@ -309,93 +349,8 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
               marginBottom: '3mm',
             }}
           >
-            {/* Left Signature */}
-            <div style={{ textAlign: 'center' }}>
-              {/* Signature Line */}
-              <div
-                style={{
-                  borderTop: '1px solid #000',
-                  width: '180px',
-                  marginBottom: '4mm',
-                  marginLeft: 'auto',
-                  marginRight: 'auto',
-                }}
-              />
-              <p
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 'bold',
-                  color: '#000000',
-                  marginBottom: '2mm',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                Md. Mostafijur Rahman Nanna
-              </p>
-              <p
-                style={{
-                  fontSize: '11px',
-                  color: '#000000',
-                  marginBottom: '1mm',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                Secretary General
-              </p>
-              <p
-                style={{
-                  fontSize: '11px',
-                  color: '#000000',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                Jahapur Secondary School Alumni Association (JSSAA)
-              </p>
-            </div>
-            
-            {/* Right Signature */}
-            <div style={{ textAlign: 'center' }}>
-              {/* Signature Line */}
-              <div
-                style={{
-                  borderTop: '1px solid #000',
-                  width: '180px',
-                  marginBottom: '4mm',
-                  marginLeft: 'auto',
-                  marginRight: 'auto',
-                }}
-              />
-              <p
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 'bold',
-                  color: '#000000',
-                  marginBottom: '2mm',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                Major (Rtd.) Md. Rustom Ali
-              </p>
-              <p
-                style={{
-                  fontSize: '11px',
-                  color: '#000000',
-                  marginBottom: '1mm',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                President
-              </p>
-              <p
-                style={{
-                  fontSize: '11px',
-                  color: '#000000',
-                  fontFamily: 'Arial, sans-serif',
-                }}
-              >
-                Jahapur Secondary School Alumni Association (JSSAA)
-              </p>
-            </div>
+            <SignatureBlock signatory={signatories.secretary_general} title="Secretary General" />
+            <SignatureBlock signatory={signatories.president} title="President" />
           </div>
           
           {/* Issued Date */}
@@ -411,7 +366,8 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
           </p>
         </div>
         
-        {/* Disclaimer */}
+        {/* Disclaimer: only while a signature image is missing */}
+        {!bothSigned && (
         <p
           style={{
             fontSize: '9px',
@@ -424,6 +380,7 @@ export function MembershipCertificate({ user }: MembershipCertificateProps) {
         >
           This is an auto-generated certificate and does not require a physical signature.
         </p>
+        )}
       </div>
     </div>
   )

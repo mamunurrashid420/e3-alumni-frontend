@@ -1,6 +1,6 @@
 import html2pdf from 'html2pdf.js'
 import React from 'react'
-import type { User } from '@/types/api'
+import type { CertificateSignatories, User } from '@/types/api'
 import { createRoot } from 'react-dom/client'
 import { MembershipCertificate } from '@/components/certificate/MembershipCertificate'
 import { CERTIFICATE_ACCENT_COLOR } from '@/components/certificate/certificateTheme'
@@ -10,7 +10,7 @@ import { CERTIFICATE_ACCENT_COLOR } from '@/components/certificate/certificateTh
  * @param user - The user object containing membership information
  * @returns Promise that resolves when PDF is generated and downloaded
  */
-export async function generateCertificate(user: User): Promise<void> {
+export async function generateCertificate(user: User, signatories: CertificateSignatories): Promise<void> {
   // Validate required data
   if (!user.member_id) {
     throw new Error('Member ID is required to generate certificate')
@@ -34,7 +34,7 @@ export async function generateCertificate(user: User): Promise<void> {
   try {
     // Render the certificate component
     root = createRoot(container)
-    root.render(React.createElement(MembershipCertificate, { user }))
+    root.render(React.createElement(MembershipCertificate, { user, signatories }))
 
     // Wait for the component to render
     await new Promise((resolve) => setTimeout(resolve, 1000))

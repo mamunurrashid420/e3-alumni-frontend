@@ -281,6 +281,19 @@ export interface TermRoster<T> {
   data: T[];
 }
 
+export interface Signatory {
+  name: string | null;
+  /** Signature image as a data URL, or null when none is uploaded. */
+  signature: string | null;
+}
+
+/** GET /user/certificate-signatories: who signs the member's certificate, by its issued-on date. */
+export interface CertificateSignatories {
+  date: string;
+  president: Signatory;
+  secretary_general: Signatory;
+}
+
 /** GET /user/self-declaration: the term open for filing and the member's latest declaration in it. */
 export interface MySelfDeclaration {
   term: CommitteeTerm | null;

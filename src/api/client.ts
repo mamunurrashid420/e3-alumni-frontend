@@ -17,6 +17,7 @@ import type {
   HonorBoardEntry,
   BatchRepresentative,
   AboutListResponse,
+  CertificateSignatories,
   CommitteeTerm,
   ExecutiveCommitteeEntry,
   MySelfDeclaration,
@@ -315,6 +316,11 @@ class ApiClient {
       endpoints.executiveCommittee,
       { params: term ? { term } : {} }
     );
+    return response.data;
+  }
+
+  async getCertificateSignatories(): Promise<CertificateSignatories> {
+    const response = await this.client.get<CertificateSignatories>(endpoints.certificateSignatories);
     return response.data;
   }
 
