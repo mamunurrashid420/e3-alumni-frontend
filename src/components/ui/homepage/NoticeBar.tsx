@@ -45,7 +45,7 @@ export function NoticeBar({ notices, loading }: NoticeBarProps) {
           <div
             key={notices.map((notice) => notice.id).join(',')}
             ref={wrapRef}
-            className="notice-scroll-wrap flex gap-8"
+            className="notice-scroll-wrap flex w-max"
             style={{ animationDuration: `${duration}s` }}
           >
             {notices.map((notice) => (
@@ -53,7 +53,7 @@ export function NoticeBar({ notices, loading }: NoticeBarProps) {
                 key={notice.id}
                 to="/notice/$id"
                 params={{ id: String(notice.id) }}
-                className="shrink-0 inline-flex items-center gap-2 text-sm md:text-base font-medium whitespace-nowrap hover:underline underline-offset-2"
+                className="shrink-0 inline-flex items-center gap-2 pr-8 text-sm md:text-base font-medium whitespace-nowrap hover:underline underline-offset-2"
               >
                 <span>{notice.title}</span>
                 <span className="text-white/80 text-xs">Read more →</span>
@@ -65,7 +65,7 @@ export function NoticeBar({ notices, loading }: NoticeBarProps) {
                 key={`dup-${notice.id}`}
                 to="/notice/$id"
                 params={{ id: String(notice.id) }}
-                className="shrink-0 inline-flex items-center gap-2 text-sm md:text-base font-medium whitespace-nowrap hover:underline underline-offset-2"
+                className="shrink-0 inline-flex items-center gap-2 pr-8 text-sm md:text-base font-medium whitespace-nowrap hover:underline underline-offset-2"
                 aria-hidden
               >
                 <span>{notice.title}</span>
