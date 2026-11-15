@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { apiClient } from '@/api/client'
 import { useAuthStore } from '@/stores/authStore'
 import { AuthenticatedImage } from '@/components/AuthenticatedImage'
+import { ChangePasswordCard, CHANGE_PASSWORD_CARD_ID } from '@/components/ChangePasswordCard'
 import { toast } from 'sonner'
 
 export function Profile() {
@@ -472,38 +473,18 @@ export function Profile() {
                 Password
               </label>
               <div className="flex items-center gap-2">
-                {isEditing ? (
-                  <>
-                    <Input
-                      type="password"
-                      value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
-                      className="w-full"
-                    />
-                    <Button
-                      variant="link"
-                      className="text-[#3B60C9] text-sm px-0"
-                      onClick={() => {
-                        // TODO: Implement change password functionality
-                      }}
-                    >
-                      Change Password
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-black">{formData.password}</p>
-                    <Button
-                      variant="link"
-                      className="text-[#3B60C9] text-sm px-0"
-                      onClick={() => {
-                        // TODO: Implement change password functionality
-                      }}
-                    >
-                      Change Password
-                    </Button>
-                  </>
-                )}
+                <p className="text-sm text-black">{formData.password}</p>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="text-[#3B60C9] text-sm px-0"
+                  onClick={() => {
+                    document.getElementById(CHANGE_PASSWORD_CARD_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    document.getElementById('currentPassword')?.focus({ preventScroll: true })
+                  }}
+                >
+                  Change Password
+                </Button>
               </div>
             </div>
           </div>
@@ -688,6 +669,8 @@ export function Profile() {
           </div>
         )}
       </div>
+
+      <ChangePasswordCard />
     </div>
   )
 }
