@@ -1,41 +1,65 @@
-const BKASH_NUMBER = '01686787972'
-
-const BANK_ACCOUNT = {
-  bankName: 'Sonali Bank PLC',
-  branch: 'Barisal Corporate Branch, Barisal',
-  accountName: 'Jahapur Secondary School Alumni Association',
-  accountNumber: '0304602002059',
-}
+import { availablePaymentMethods, useSiteSettings } from '@/lib/siteSettings'
 
 interface PaymentMethodInstructionsProps {
   paymentMethod: string | undefined
 }
 
 /**
- * Shows where to send money for the selected payment method (bKash number or bank account).
+ * Shows where to send money for the selected payment method. The bKash number and bank account come
+ * only from the site settings API: while loading or after a failure no account details are shown.
  */
 export function PaymentMethodInstructions({ paymentMethod }: PaymentMethodInstructionsProps) {
-  if (paymentMethod === 'BKASH') {
+  const { settings, status } = useSiteSettings()
+
+  if (status === 'idle' || status === 'loading') {
+    return <p className="mt-2 text-sm text-gray-500">Loading payment details…</p>
+  }
+
+  if (status === 'error' || !settings) {
     return (
-      <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
-        Send Money to {BKASH_NUMBER}
+      <div role="alert" className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md text-red-800 text-sm font-medium">
+        Payment details could not be loaded. Please refresh the page before sending money.
       </div>
     )
   }
 
-  if (paymentMethod === 'BANK_TRANSFER') {
+  const payment = settings.payment
+  const methods = availablePaymentMethods(payment)
+
+  if (methods.length === 0) {
+    return (
+      <div role="alert" className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 text-sm font-medium">
+        Online payment details are not available right now. Please contact the association.
+      </div>
+    )
+  }
+
+  if (paymentMethod === 'BKASH' && methods.includes('BKASH')) {
+    return (
+      <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
+        Send Money to <span className="select-all">{payment.bkash_number}</span>
+      </div>
+    )
+  }
+
+  if (paymentMethod === 'BANK_TRANSFER' && methods.includes('BANK_TRANSFER')) {
+    const rows = [
+      { label: 'Bank', value: payment.bank_name },
+      { label: 'Branch', value: payment.bank_branch },
+      { label: 'A/C Name', value: payment.bank_account_name },
+      { label: 'A/C Number', value: payment.bank_account_number, selectAll: true },
+    ].filter((row) => row.value && row.value.trim() !== '')
+
     return (
       <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm">
         <p className="font-medium mb-1">Transfer to this bank account:</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-          <dt className="text-blue-700">Bank</dt>
-          <dd className="font-medium">{BANK_ACCOUNT.bankName}</dd>
-          <dt className="text-blue-700">Branch</dt>
-          <dd className="font-medium">{BANK_ACCOUNT.branch}</dd>
-          <dt className="text-blue-700">A/C Name</dt>
-          <dd className="font-medium">{BANK_ACCOUNT.accountName}</dd>
-          <dt className="text-blue-700">A/C Number</dt>
-          <dd className="font-medium select-all">{BANK_ACCOUNT.accountNumber}</dd>
+          {rows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-blue-700">{row.label}</dt>
+              <dd className={row.selectAll ? 'font-medium select-all' : 'font-medium'}>{row.value}</dd>
+            </div>
+          ))}
         </dl>
       </div>
     )

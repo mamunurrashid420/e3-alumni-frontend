@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
-import { BATCH_YEAR_OPTIONS } from '@/lib/siteSettings'
+import { BATCH_YEAR_OPTIONS, PAYMENT_METHOD_LABELS, usePaymentMethods } from '@/lib/siteSettings'
 import axios from 'axios'
 import { toast } from 'sonner'
 
@@ -168,6 +168,11 @@ export function Registration() {
   const membershipType = watch('membershipType')
   const yearlyFee = watch('yearlyFee')
   const paymentMethod = watch('paymentMethod')
+  const clearPaymentMethod = useCallback(() => setValue('paymentMethod', ''), [setValue])
+  const { methods: paymentMethodOptions, canSubmit: paymentDetailsReady } = usePaymentMethods(
+    paymentMethod,
+    clearPaymentMethod,
+  )
   const paymentYears = watch('paymentYears')
   const studentshipProofFile = watch('studentshipProofFile')
   const paymentReceiptFile = watch('paymentReceiptFile')
@@ -1484,8 +1489,11 @@ export function Registration() {
                             <SelectValue placeholder="Select payment method" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="BKASH">BKash</SelectItem>
-                            <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
+                            {paymentMethodOptions.map((method) => (
+                              <SelectItem key={method} value={method}>
+                                {PAYMENT_METHOD_LABELS[method]}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       )}
@@ -1569,7 +1577,7 @@ export function Registration() {
                   </p>
                   <Button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || !paymentDetailsReady}
                     className="bg-[#3B60C9] hover:bg-[#2d4fa8] text-white px-8 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? 'Submitting...' : 'Create account'}

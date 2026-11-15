@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Upload, CheckCircle2 } from 'lucide-react'
 import axios from 'axios'
@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
+import { PAYMENT_METHOD_LABELS, usePaymentMethods } from '@/lib/siteSettings'
 import { useAuthStore } from '@/stores/authStore'
 import { apiClient } from '@/api/client'
 
@@ -138,6 +139,11 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
   const memberId = watch('member_id')
   const paymentAmount = watch('payment_amount')
   const paymentMethod = watch('payment_method')
+  const clearPaymentMethod = useCallback(() => setValue('payment_method', ''), [setValue])
+  const { methods: paymentMethodOptions, canSubmit: paymentDetailsReady } = usePaymentMethods(
+    paymentMethod,
+    clearPaymentMethod,
+  )
   const paymentPurpose = watch('payment_purpose')
 
   // Auto-populate payment amount based on purpose
@@ -683,8 +689,11 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
                     <SelectValue placeholder="Select payment method" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="BKASH">BKash</SelectItem>
-                    <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
+                    {paymentMethodOptions.map((method) => (
+                      <SelectItem key={method} value={method}>
+                        {PAYMENT_METHOD_LABELS[method]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -780,7 +789,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
           <div className="flex flex-col gap-3 pt-4">
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !paymentDetailsReady}
               className="w-full bg-[#3B60C9] hover:bg-[#3B60C9]/90 text-white h-12 text-base font-medium disabled:opacity-50"
             >
               {loading ? 'Submitting...' : 'Submit Payment'}
