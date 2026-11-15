@@ -6,6 +6,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { Homepage } from '@/components/Homepage'
 import { Registration } from '@/components/Registration'
 import { Login } from '@/components/Login'
+import { ForgotPassword } from '@/components/ForgotPassword'
 import { About } from '@/components/About'
 import { Scholarship } from '@/components/Scholarship'
 import { PrivacyPolicy } from '@/components/PrivacyPolicy'
@@ -190,6 +191,13 @@ const loginRoute = createRoute({
     redirect: typeof search?.redirect === 'string' ? search.redirect : undefined,
   }),
   component: () => <Login />,
+})
+
+// Forgot password route (SMS code, then new password)
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/forgot-password',
+  component: () => <ForgotPassword />,
 })
 
 // Register route
@@ -489,6 +497,7 @@ const routeTree = rootRoute.addChildren([
   contactRoute,
   privacyPolicyRoute,
   loginRoute,
+  forgotPasswordRoute,
   registerRoute,
   dashboardRoute,
   dashboardEventsRoute,

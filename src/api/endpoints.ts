@@ -5,6 +5,9 @@ const API_BASE = '/api';
 export const endpoints = {
   // Authentication
   login: `${API_BASE}/login`,
+  forgotPassword: `${API_BASE}/forgot-password`,
+  resetPassword: `${API_BASE}/reset-password`,
+  changePassword: `${API_BASE}/user/password`,
   logout: `${API_BASE}/logout`,
   register: `${API_BASE}/register`,
   currentUser: `${API_BASE}/user`,

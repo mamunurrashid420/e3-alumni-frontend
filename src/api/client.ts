@@ -5,6 +5,7 @@ import type {
   RegisterResponse,
   User,
   LogoutResponse,
+  MessageResponse,
   PaginatedResponse,
   Payment,
   ApiError,
@@ -87,6 +88,7 @@ class ApiClient {
               error.response.data?.message ||
               `HTTP error! status: ${error.response.status}`,
             errors: error.response.data?.errors,
+            status: error.response.status,
           };
           return Promise.reject(apiError);
         }
@@ -140,6 +142,41 @@ class ApiClient {
     if (response.data.token) {
       this.setToken(response.data.token);
     }
+    return response.data;
+  }
+
+  async forgotPassword(emailOrPhone: string): Promise<MessageResponse> {
+    const response = await this.client.post<MessageResponse>(endpoints.forgotPassword, {
+      email_or_phone: emailOrPhone,
+    });
+    return response.data;
+  }
+
+  async resetPassword(data: {
+    emailOrPhone: string;
+    code: string;
+    password: string;
+    passwordConfirmation: string;
+  }): Promise<MessageResponse> {
+    const response = await this.client.post<MessageResponse>(endpoints.resetPassword, {
+      email_or_phone: data.emailOrPhone,
+      code: data.code,
+      password: data.password,
+      password_confirmation: data.passwordConfirmation,
+    });
+    return response.data;
+  }
+
+  async changePassword(data: {
+    currentPassword: string;
+    password: string;
+    passwordConfirmation: string;
+  }): Promise<MessageResponse> {
+    const response = await this.client.put<MessageResponse>(endpoints.changePassword, {
+      current_password: data.currentPassword,
+      password: data.password,
+      password_confirmation: data.passwordConfirmation,
+    });
     return response.data;
   }
 

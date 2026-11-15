@@ -135,6 +135,10 @@ export interface LogoutResponse {
   message: string;
 }
 
+export interface MessageResponse {
+  message: string;
+}
+
 export interface Payment {
   id: number;
   member_id: string | null;
@@ -177,6 +181,7 @@ export interface PaginatedResponse<T> {
 export interface ApiError {
   message: string;
   errors?: Record<string, string[]>;
+  status?: number;
 }
 
 // Scholarships (public)

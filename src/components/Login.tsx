@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
-import logoImage from '@/assets/alumni/logo.jpg'
-import oldCoachingImage from '@/assets/alumni/old-coaching.jpeg'
+import { AuthSidePanel } from '@/components/AuthSidePanel'
 
 export function Login() {
   const navigate = useNavigate()
@@ -42,50 +41,7 @@ export function Login() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Left Section - Background Image with Overlay */}
-      <div className="hidden lg:flex lg:w-[40%] relative">
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${oldCoachingImage})`
-          }}
-        >
-          {/* Overlay */}
-          <div className="absolute inset-0 bg-black/60" />
-        </div>
-        
-        {/* Content */}
-        <div className="relative z-10 flex flex-col p-8 w-full">
-          {/* Go Back Link */}
-          <Link 
-            to="/" 
-            className="flex items-center gap-2 text-white hover:text-gray-200 transition-colors self-start mb-8"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span>Go back</span>
-          </Link>
-
-          {/* Logo and School Info */}
-          <div className="flex flex-col items-center">
-            <div className="bg-white rounded-lg p-6 shadow-lg mb-6">
-              <div className="w-20 h-20 rounded-full border-4 border-[#3B60C9] bg-white flex items-center justify-center mx-auto mb-4 overflow-hidden">
-                <img 
-                  src={logoImage} 
-                  alt="JSSAA Logo" 
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <h1 className="text-white text-3xl font-bold uppercase text-center mb-2">
-              JAHAPUR SECONDARY SCHOOL
-            </h1>
-            <p className="text-white text-lg uppercase text-center">
-              ALUMNI ASSOCIATION
-            </p>
-          </div>
-        </div>
-      </div>
+      <AuthSidePanel />
 
       {/* Right Section - Login Form */}
       <div className="flex-1 lg:w-[60%] bg-white relative overflow-y-auto flex items-center justify-center">
@@ -199,16 +155,12 @@ export function Login() {
                 </div>
                 <span className="text-sm">Remember Me</span>
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  // TODO: Implement forgot password functionality
-                  console.log('Forgot password clicked')
-                }}
+              <Link
+                to="/forgot-password"
                 className="text-sm hover:text-[#3B60C9] transition-colors"
               >
                 Forgot password?
-              </button>
+              </Link>
             </div>
 
             {/* Login Button */}
