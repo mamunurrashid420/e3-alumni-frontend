@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { apiClient } from '@/api/client'
 import { toast } from 'sonner'
 import type { Payment as PaymentType } from '@/types/api'
+import { describePaymentPurpose, paymentPurposeLabel } from '@/lib/paymentPurposes'
 
 export function Payment() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -33,7 +34,7 @@ export function Payment() {
 
   const filteredPayments = payments.filter((payment) => {
     const searchLower = searchQuery.toLowerCase()
-    const purposeString = payment.payment_purpose?.replace(/_/g, ' ').toLowerCase() || ''
+    const purposeString = describePaymentPurpose(payment).toLowerCase()
     return (
       payment.name?.toLowerCase().includes(searchLower) ||
       purposeString.includes(searchLower) ||
@@ -114,8 +115,13 @@ export function Payment() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {index + 1}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        {payment.payment_purpose.replace(/_/g, ' ')}
+                      <td className="px-6 py-4 text-sm">
+                        {paymentPurposeLabel(payment.payment_purpose)}
+                        {payment.payment_purpose_details && (
+                          <span className="block text-xs text-gray-600">
+                            {payment.payment_purpose_details}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         ৳{payment.payment_amount.toLocaleString()}

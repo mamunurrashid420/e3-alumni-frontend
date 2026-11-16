@@ -18,8 +18,15 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PaymentMethodInstructions } from '@/components/PaymentMethodInstructions'
 import { PAYMENT_METHOD_LABELS, usePaymentMethods } from '@/lib/siteSettings'
+import {
+  PAYMENT_PURPOSE_LABELS,
+  SELECTABLE_PAYMENT_PURPOSES,
+  describePaymentPurpose,
+  purposeRequiresDetails,
+} from '@/lib/paymentPurposes'
 import { useAuthStore } from '@/stores/authStore'
 import { apiClient } from '@/api/client'
+import type { PaymentPurpose } from '@/types/api'
 
 interface MemberInfo {
   member_id: string
@@ -36,7 +43,8 @@ interface MakePaymentProps {
 const createPaymentSchema = (isAuthenticated: boolean) => z.object({
   member_id: z.string().optional(),
   payment_purpose: z.string().min(1, 'Please select a payment purpose'),
-  name: isAuthenticated 
+  payment_purpose_details: z.string().max(255, 'Please keep this under 255 characters').optional(),
+  name: isAuthenticated
     ? z.string().optional() 
     : z.string().min(1, 'Name is required').trim(),
   address: isAuthenticated 
@@ -66,7 +74,10 @@ const createPaymentSchema = (isAuthenticated: boolean) => z.object({
   }, {
     message: 'File size exceeds 5MB limit.',
   }),
-})
+}).refine(
+  (data) => !purposeRequiresDetails(data.payment_purpose) || !!data.payment_purpose_details?.trim(),
+  { message: 'Please describe what this payment is for', path: ['payment_purpose_details'] },
+)
 
 type PaymentFormData = z.infer<ReturnType<typeof createPaymentSchema>>
 
@@ -81,6 +92,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
   const [submittedPaymentData, setSubmittedPaymentData] = useState<{
     name: string
     paymentPurpose: string
+    paymentPurposeDetails: string | null
     paymentAmount: string
     memberId?: string
   } | null>(null)
@@ -104,6 +116,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
     defaultValues: {
       member_id: '',
       payment_purpose: '',
+      payment_purpose_details: '',
       payment_method: '',
       name: '',
       address: '',
@@ -145,6 +158,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
     clearPaymentMethod,
   )
   const paymentPurpose = watch('payment_purpose')
+  const needsPurposeDetails = purposeRequiresDetails(paymentPurpose)
 
   // Auto-populate payment amount based on purpose
   useEffect(() => {
@@ -155,7 +169,6 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
         feeValue = '500'
         break
       case 'LIFETIME_MEMBERSHIP_FEES':
-      case 'YEARLY_SUBSCRIPTION_LIFETIME_MEMBER':
         feeValue = '10000'
         break
       case 'ASSOCIATE_MEMBERSHIP_FEES':
@@ -185,6 +198,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
     const fieldOrder = [
       'member_id',
       'payment_purpose',
+      'payment_purpose_details',
       'name',
       'address',
       'mobile_number',
@@ -208,6 +222,8 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
         element = document.getElementById('paymentPurpose')
       } else if (firstErrorField === 'payment_method') {
         element = document.getElementById('paymentMethod')
+      } else if (firstErrorField === 'payment_purpose_details') {
+        element = document.getElementById('paymentPurposeDetails')
       } else {
         // For all other fields including file input, use the field ID
         element = document.getElementById(firstErrorField)
@@ -392,6 +408,12 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
       apiFormData.append('address', address || '')
       apiFormData.append('mobile_number', mobile_number || '')
       apiFormData.append('payment_purpose', data.payment_purpose)
+      const purposeDetails = purposeRequiresDetails(data.payment_purpose)
+        ? data.payment_purpose_details?.trim() || null
+        : null
+      if (purposeDetails) {
+        apiFormData.append('payment_purpose_details', purposeDetails)
+      }
       apiFormData.append('payment_method', data.payment_method)
       apiFormData.append('payment_amount', data.payment_amount)
       apiFormData.append('payment_proof_file', data.payment_proof_file)
@@ -421,6 +443,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
         setSubmittedPaymentData({
           name: name,
           paymentPurpose: data.payment_purpose,
+          paymentPurposeDetails: purposeDetails,
           paymentAmount: data.payment_amount,
           memberId: data.member_id || undefined,
         })
@@ -483,17 +506,11 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
               )}
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Payment Purpose:</span>
-                <span className="text-sm font-semibold ">
-                  {submittedPaymentData.paymentPurpose === 'ASSOCIATE_MEMBERSHIP_FEES' && 'Associate Membership Fees'}
-                  {submittedPaymentData.paymentPurpose === 'GENERAL_MEMBERSHIP_FEES' && 'General Membership Fees'}
-                  {submittedPaymentData.paymentPurpose === 'LIFETIME_MEMBERSHIP_FEES' && 'Lifetime Membership Fees'}
-                  {submittedPaymentData.paymentPurpose === 'YEARLY_SUBSCRIPTION_ASSOCIATE_MEMBER' && 'Yearly Subscription for Associate Member'}
-                  {submittedPaymentData.paymentPurpose === 'YEARLY_SUBSCRIPTION_GENERAL_MEMBER' && 'Yearly Subscription for General Member'}
-                  {submittedPaymentData.paymentPurpose === 'YEARLY_SUBSCRIPTION_LIFETIME_MEMBER' && 'Yearly Subscription for Lifetime Member'}
-                  {submittedPaymentData.paymentPurpose === 'SPECIAL_YEARLY_CONTRIBUTION_EXECUTIVE' && 'Special Yearly Contribution (Executive)'}
-                  {submittedPaymentData.paymentPurpose === 'DONATIONS' && 'Donations'}
-                  {submittedPaymentData.paymentPurpose === 'PATRON' && 'Patron'}
-                  {submittedPaymentData.paymentPurpose === 'OTHERS' && 'Others'}
+                <span className="text-sm font-semibold text-right">
+                  {describePaymentPurpose({
+                    payment_purpose: submittedPaymentData.paymentPurpose as PaymentPurpose,
+                    payment_purpose_details: submittedPaymentData.paymentPurposeDetails,
+                  })}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -585,16 +602,11 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
                     <SelectValue placeholder="Select payment purpose" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ASSOCIATE_MEMBERSHIP_FEES">Associate Membership fees</SelectItem>
-                    <SelectItem value="GENERAL_MEMBERSHIP_FEES">General Membership fees</SelectItem>
-                    <SelectItem value="LIFETIME_MEMBERSHIP_FEES">Lifetime Membership fees</SelectItem>
-                    <SelectItem value="YEARLY_SUBSCRIPTION_ASSOCIATE_MEMBER">Yearly Subscription for Associate Member</SelectItem>
-                    <SelectItem value="YEARLY_SUBSCRIPTION_GENERAL_MEMBER">Yearly Subscription for General Member</SelectItem>
-                    <SelectItem value="YEARLY_SUBSCRIPTION_LIFETIME_MEMBER">Yearly Subscription for Lifetime Member</SelectItem>
-                    <SelectItem value="SPECIAL_YEARLY_CONTRIBUTION_EXECUTIVE">Special Yearly Contribution for Executive Committee Members</SelectItem>
-                    <SelectItem value="DONATIONS">Donations</SelectItem>
-                    <SelectItem value="PATRON">Patron</SelectItem>
-                    <SelectItem value="OTHERS">Others</SelectItem>
+                    {SELECTABLE_PAYMENT_PURPOSES.map((purpose) => (
+                      <SelectItem key={purpose} value={purpose}>
+                        {PAYMENT_PURPOSE_LABELS[purpose]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -605,6 +617,28 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
               </p>
             )}
           </div>
+
+          {needsPurposeDetails && (
+            <div>
+              <label htmlFor="paymentPurposeDetails" className="block text-sm font-medium mb-2">
+                {paymentPurpose === 'OTHER_EVENT_FEE' ? 'Which event is this fee for?' : 'Please specify the purpose'}{' '}
+                <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="paymentPurposeDetails"
+                type="text"
+                maxLength={255}
+                placeholder={paymentPurpose === 'OTHER_EVENT_FEE' ? 'e.g. Cultural night 2027' : 'Describe what this payment is for'}
+                {...register('payment_purpose_details')}
+                className={errors.payment_purpose_details || apiErrors.payment_purpose_details ? 'border-red-500' : ''}
+              />
+              {(errors.payment_purpose_details || apiErrors.payment_purpose_details) && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.payment_purpose_details?.message || apiErrors.payment_purpose_details?.[0]}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Name - Only show for non-authenticated users */}
           {showMemberId && (
