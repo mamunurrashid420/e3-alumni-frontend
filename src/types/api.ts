@@ -194,6 +194,13 @@ export interface Scholarship {
   category: string | null;
   is_active: boolean;
   sort_order: number;
+  has_admit_card: boolean;
+  exam_title: string | null;
+  exam_centre: string | null;
+  exam_year: number | null;
+  exam_subjects: string[] | null;
+  exam_instructions: string | null;
+  results_published_on: string | null;
   created_at: string;
   updated_at: string;
 }

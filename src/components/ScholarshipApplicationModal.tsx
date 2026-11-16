@@ -11,6 +11,24 @@ import {
 import { apiClient } from '@/api/client'
 import type { Scholarship } from '@/types/api'
 import { toast } from 'sonner'
+import { ScholarshipExamFields } from '@/components/scholarship/ScholarshipExamFields'
+import {
+  ENGLISH_NAME_HINT,
+  appendExamFields,
+  emptyExamFields,
+  missingExamFields,
+} from '@/components/scholarship/examFields'
+
+const emptyForm = {
+  scholarship_id: '',
+  applicant_name: '',
+  applicant_email: '',
+  applicant_phone: '',
+  applicant_address: '',
+  class_or_grade: '',
+  school_name: '',
+  statement: '',
+}
 
 interface ScholarshipApplicationModalProps {
   open: boolean
@@ -26,20 +44,12 @@ export function ScholarshipApplicationModal({
   const [scholarships, setScholarships] = useState<Scholarship[]>([])
   const [loadingScholarships, setLoadingScholarships] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [form, setForm] = useState({
-    scholarship_id: '',
-    applicant_name: '',
-    applicant_email: '',
-    applicant_phone: '',
-    applicant_address: '',
-    class_or_grade: '',
-    school_name: '',
-    parent_or_guardian_name: '',
-    statement: '',
-  })
+  const [form, setForm] = useState(emptyForm)
+  const [examFields, setExamFields] = useState(emptyExamFields)
   const [academicProofFile, setAcademicProofFile] = useState<File | null>(null)
   const [otherDocFile, setOtherDocFile] = useState<File | null>(null)
   const [applicantSignatureFile, setApplicantSignatureFile] = useState<File | null>(null)
+  const isExam = scholarships.find((s) => String(s.id) === form.scholarship_id)?.has_admit_card === true
 
   useEffect(() => {
     if (open) {
@@ -58,6 +68,17 @@ export function ScholarshipApplicationModal({
       toast.error('Please fill required fields: Scholarship, Name, Phone, Applicant Signature')
       return
     }
+    if (isExam) {
+      const missing = [
+        ...(form.school_name.trim() ? [] : ['School name']),
+        ...(form.class_or_grade.trim() ? [] : ['Class']),
+        ...missingExamFields(examFields),
+      ]
+      if (missing.length > 0) {
+        toast.error(`Please fill required fields: ${missing.join(', ')}`)
+        return
+      }
+    }
     setSubmitting(true)
     try {
       const fd = new FormData()
@@ -68,8 +89,7 @@ export function ScholarshipApplicationModal({
       if (form.applicant_address) fd.append('applicant_address', form.applicant_address)
       if (form.class_or_grade) fd.append('class_or_grade', form.class_or_grade)
       if (form.school_name) fd.append('school_name', form.school_name)
-      if (form.parent_or_guardian_name)
-        fd.append('parent_or_guardian_name', form.parent_or_guardian_name)
+      if (isExam) appendExamFields(fd, examFields)
       if (form.statement) fd.append('statement', form.statement)
       if (academicProofFile) fd.append('academic_proof_file', academicProofFile)
       if (otherDocFile) fd.append('other_document_file', otherDocFile)
@@ -77,17 +97,8 @@ export function ScholarshipApplicationModal({
 
       await apiClient.submitScholarshipApplication(fd)
       toast.success('Application submitted successfully')
-      setForm({
-        scholarship_id: '',
-        applicant_name: '',
-        applicant_email: '',
-        applicant_phone: '',
-        applicant_address: '',
-        class_or_grade: '',
-        school_name: '',
-        parent_or_guardian_name: '',
-        statement: '',
-      })
+      setForm(emptyForm)
+      setExamFields(emptyExamFields)
       setAcademicProofFile(null)
       setOtherDocFile(null)
       setApplicantSignatureFile(null)
@@ -142,6 +153,7 @@ export function ScholarshipApplicationModal({
               required
               className="w-full"
             />
+            {isExam && <p className="mt-1 text-xs text-gray-500">{ENGLISH_NAME_HINT}</p>}
           </div>
           <div>
             <label className="block text-sm font-medium text-black-700 mb-1">
@@ -176,32 +188,30 @@ export function ScholarshipApplicationModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-700 mb-1">Class / Grade</label>
+            <label className="block text-sm font-medium text-black-700 mb-1">
+              Class / Grade {isExam && <span className="text-red-600">*</span>}
+            </label>
             <Input
               value={form.class_or_grade}
               onChange={(e) => setForm((f) => ({ ...f, class_or_grade: e.target.value }))}
               placeholder="e.g. Class 8"
+              required={isExam}
               className="w-full"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-700 mb-1">School name</label>
+            <label className="block text-sm font-medium text-black-700 mb-1">
+              School name {isExam && <span className="text-red-600">*</span>}
+            </label>
             <Input
               value={form.school_name}
               onChange={(e) => setForm((f) => ({ ...f, school_name: e.target.value }))}
               placeholder="School name"
+              required={isExam}
               className="w-full"
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-black-700 mb-1">Parent / Guardian</label>
-            <Input
-              value={form.parent_or_guardian_name}
-              onChange={(e) => setForm((f) => ({ ...f, parent_or_guardian_name: e.target.value }))}
-              placeholder="Name"
-              className="w-full"
-            />
-          </div>
+          {isExam && <ScholarshipExamFields value={examFields} onChange={setExamFields} />}
           <div>
             <label className="block text-sm font-medium text-black-700 mb-1">Statement (optional)</label>
             <textarea
