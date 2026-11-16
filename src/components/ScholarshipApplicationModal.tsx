@@ -89,7 +89,7 @@ export function ScholarshipApplicationModal({
       if (form.applicant_address) fd.append('applicant_address', form.applicant_address)
       if (form.class_or_grade) fd.append('class_or_grade', form.class_or_grade)
       if (form.school_name) fd.append('school_name', form.school_name)
-      if (isExam) appendExamFields(fd, examFields)
+      appendExamFields(fd, examFields, isExam)
       if (form.statement) fd.append('statement', form.statement)
       if (academicProofFile) fd.append('academic_proof_file', academicProofFile)
       if (otherDocFile) fd.append('other_document_file', otherDocFile)
@@ -211,7 +211,7 @@ export function ScholarshipApplicationModal({
               className="w-full"
             />
           </div>
-          {isExam && <ScholarshipExamFields value={examFields} onChange={setExamFields} />}
+          <ScholarshipExamFields value={examFields} onChange={setExamFields} isExam={isExam} />
           <div>
             <label className="block text-sm font-medium text-black-700 mb-1">Statement (optional)</label>
             <textarea
