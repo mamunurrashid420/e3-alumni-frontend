@@ -50,6 +50,7 @@ export const endpoints = {
 
   // Scholarships (public)
   scholarships: `${API_BASE}/scholarships`,
+  scholarshipHolders: `${API_BASE}/scholarship-holders`,
   scholarshipApplications: `${API_BASE}/scholarship-applications`,
 
   // Homepage (public) – combined data for homepage

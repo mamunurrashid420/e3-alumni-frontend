@@ -27,6 +27,7 @@ import type {
   EventListResponse,
   EventDetailResponse,
   ScholarshipListResponse,
+  ScholarshipHoldersResponse,
   ScholarshipApplicationSubmitResponse,
   HomepageStats,
   GalleryPhotoListResponse,
@@ -514,6 +515,11 @@ class ApiClient {
     const response = await this.client.get<ScholarshipListResponse>(
       endpoints.scholarships
     );
+    return response.data;
+  }
+
+  async getScholarshipHolders(): Promise<ScholarshipHoldersResponse> {
+    const response = await this.client.get<ScholarshipHoldersResponse>(endpoints.scholarshipHolders);
     return response.data;
   }
 

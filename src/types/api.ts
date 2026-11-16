@@ -205,6 +205,23 @@ export interface Scholarship {
   updated_at: string;
 }
 
+export interface ScholarshipHolder {
+  name: string;
+  school_name: string | null;
+  class_or_grade: string | null;
+  scholarship_title: string;
+  scholarship_grade: string;
+}
+
+export interface ScholarshipHolderYear {
+  year: number;
+  holders: ScholarshipHolder[];
+}
+
+export interface ScholarshipHoldersResponse {
+  data: ScholarshipHolderYear[];
+}
+
 export interface ScholarshipListResponse {
   data: Scholarship[];
 }

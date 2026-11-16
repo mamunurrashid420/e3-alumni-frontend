@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { GraduationCap, Award, BookOpen, Users, Heart, CheckCircle2 } from 'lucide-react'
 import { apiClient } from '@/api/client'
+import { ScholarshipHolders } from '@/components/scholarship/ScholarshipHolders'
 import type { Scholarship } from '@/types/api'
 import { useAuthStore } from '@/stores/authStore'
 import { useScholarshipApplyModal } from '@/contexts/ScholarshipApplyModalContext'
@@ -194,6 +195,8 @@ export function Scholarship() {
           </div>
         </div>
       </section>
+
+      <ScholarshipHolders />
 
       {/* Introduction Section */}
       <section className="w-full py-12 md:py-16 lg:py-20" style={{ background: '#F5F7F9' }}>
