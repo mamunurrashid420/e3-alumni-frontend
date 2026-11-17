@@ -215,3 +215,12 @@ body {
 .constitution-html [data-align='left'] { text-align: left; }
 .constitution-html [data-align='center'] { text-align: center; }
 .constitution-html [data-align='right'] { text-align: right; }
+
+
+/* Constitution page: printing shows only the notice. Every element that neither is, contains nor sits inside
+   the [data-print-notice] element is removed, so no page text and no site chrome reach the printer. */
+@media print {
+  body:has([data-constitution-page]) *:not([data-print-notice], [data-print-notice] *, :has([data-print-notice])) {
+    display: none !important;
+  }
+}

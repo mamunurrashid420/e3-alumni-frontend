@@ -1,150 +1,211 @@
-import { useState } from 'react'
-import ভূমিকা from '@/assets/documents/constitution/ভূমিকা.pdf'
-import সংগঠনেরনাম from '@/assets/documents/constitution/সংগঠনের নাম, সংজ্ঞাসমূহ, প্রতীক, স্লোগান ও প্রধান কার্যালয় (অনুচ্ছেদঃ ১-৮).pdf'
-import লক্ষ্যউদ্দেশ্য from '@/assets/documents/constitution/লক্ষ্য , উদ্দেশ্য ও কার্যাবলি (অনুচ্ছেদঃ ৯-১০).pdf'
-import সদস্যচাঁদা from '@/assets/documents/constitution/সদস্য, চাঁদা , আয় ও ব্যয় (অনুচ্ছেদঃ ১১-১৬).pdf'
-import সভা from '@/assets/documents/constitution/সভা (অনুচ্ছেদঃ ১৭-১৮).pdf'
-import পৃষ্ঠপোষকমণ্ডলী from '@/assets/documents/constitution/পৃষ্ঠপোষকমণ্ডলী , উপদেষ্টামণ্ডলী ও ব্যাচ প্রতিনিধি (অনুচ্ছেদঃ ১৯-২১).pdf'
-import নির্বাচন from '@/assets/documents/constitution/নির্বাচন  (অনুচ্ছেদঃ২২-২৫).pdf'
-import কার্যনির্বাহী from '@/assets/documents/constitution/কার্যনির্বাহী কমিটির (অনুচ্ছেদঃ২৬-৩৩).pdf'
-import তহবিল from '@/assets/documents/constitution/তহবিল ও নিরীক্ষা (অনুচ্ছেদঃ৩৪-৩৮).pdf'
-import গঠনতন্ত্রের from '@/assets/documents/constitution/গঠনতন্ত্রের নির্ভরযোগ্য পাঠ, সংশোধন ও অলিখিত বিষয়সমূহ (অনুচ্ছেদঃ ৩৯-৪২.pdf'
-import পরিশিষ্টসমূহ from '@/assets/documents/constitution/পরিশিষ্টসমূহ.pdf'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import logoImage from '@/assets/alumni/logo.jpg'
+import { apiClient } from '@/api/client'
+import type { ConstitutionPage } from '@/types/api'
+import { findEntry, flattenForReading, pathFromLocation, type ReadingEntry } from '@/lib/constitutionPages'
+import { BookletFrame } from '@/components/constitution/BookletFrame'
+import { ConstitutionHtml } from '@/components/constitution/ConstitutionHtml'
+import { ConstitutionToc } from '@/components/constitution/ConstitutionToc'
+import { ImageViewer } from '@/components/constitution/ImageViewer'
+import { SECTION_SCROLL_MARGIN } from '@/components/constitution/layout'
+import { replaceConstitutionUrl, scrollToEntry } from '@/components/constitution/scrollToEntry'
+import { useCurrentEntry } from '@/components/constitution/useCurrentEntry'
+import { useCopyDeterrents } from '@/components/constitution/useCopyDeterrents'
 
-const constitutionItems = [
-  {
-    id: 1,
-    label: 'ভূমিকা',
-    pdf: ভূমিকা,
-  },
-  {
-    id: 2,
-    label: 'সংগঠনের নাম, সংজ্ঞাসমূহ, প্রতীক, স্লোগান ও প্রধান কার্যালয় (অনুচ্ছেদঃ ১-৮)',
-    pdf: সংগঠনেরনাম,
-  },
-  {
-    id: 3,
-    label: 'লক্ষ্য , উদ্দেশ্য ও কার্যাবলী (অনুচ্ছেদঃ ৯-১০)',
-    pdf: লক্ষ্যউদ্দেশ্য,
-  },
-  {
-    id: 4,
-    label: 'সদস্য, চাঁদা , আয় ও বায় (অনুচ্ছেদঃ ১১-১৬)',
-    pdf: সদস্যচাঁদা,
-  },
-  {
-    id: 5,
-    label: 'সভা (অনুচ্ছেদঃ ১৭-১৮)',
-    pdf: সভা,
-  },
-  {
-    id: 6,
-    label: 'পৃষ্ঠপোষকমণ্ডলী , উপদেষ্টামণ্ডলী ও ব্যাচ প্রতিনিধি (অনুচ্ছেদঃ ১৯-২১)',
-    pdf: পৃষ্ঠপোষকমণ্ডলী,
-  },
-  {
-    id: 7,
-    label: 'নির্বাচন  (অনুচ্ছেদঃ২২-২৫)',
-    pdf: নির্বাচন,
-  },
-  {
-    id: 8,
-    label: 'কার্যনির্বাহী কমিটির (অনুচ্ছেদঃ২৬-৩৩)',
-    pdf: কার্যনির্বাহী,
-  },
-  {
-    id: 9,
-    label: 'তহবিল ও নিরীক্ষা (অনুচ্ছেদঃ৩৪-৩৮)',
-    pdf: তহবিল,
-  },
-  {
-    id: 10,
-    label: 'গঠনতন্ত্রের নির্ভরযোগ্য পাঠ, সংশোধন ও অলিখিত বিষয়সমূহ (অনুচ্ছেদঃ ৩৯-৪২)',
-    pdf: গঠনতন্ত্রের,
-  },
-  {
-    id: 11,
-    label: 'পরিশিষ্টসমূহ',
-    pdf: পরিশিষ্টসমূহ,
-  },
-]
+const BANGLA_FONT_STACK = '"Nirmala UI", "Noto Sans Bengali", "Noto Serif Bengali", sans-serif'
 
+type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; pages: ConstitutionPage[] }
+
+function hasContent(html: string | null): html is string {
+  return html !== null && html.trim() !== ''
+}
+
+function EntrySection({
+  entry,
+  onImageClick,
+}: {
+  entry: ReadingEntry
+  onImageClick: (image: { src: string; alt: string }) => void
+}) {
+  const isTopLevel = entry.parent === null
+  return (
+    <section id={entry.domId} data-constitution-entry={entry.path} className={SECTION_SCROLL_MARGIN}>
+      {isTopLevel ? (
+        <h2 className="mt-10 mb-4 text-center text-xl font-bold text-[#111827] underline underline-offset-8">
+          {entry.page.title}
+        </h2>
+      ) : (
+        <h3 className="mt-6 mb-1 text-lg font-bold text-[#111827]">{entry.page.title}</h3>
+      )}
+      {hasContent(entry.page.content) && <ConstitutionHtml html={entry.page.content} onImageClick={onImageClick} />}
+    </section>
+  )
+}
+
+/**
+ * The constitution as one continuous scroll of the admin-managed pages. Every page has its own URL
+ * (/constitution/<page> or /constitution/<page>/<subpage>); the address bar follows the reader without
+ * adding history entries.
+ */
 export function Constitution() {
-  const [selectedItem, setSelectedItem] = useState(constitutionItems[0])
+  const [attempt, setAttempt] = useState(0)
+  const [load, setLoad] = useState<LoadState>({ status: 'loading' })
+  const [notFound, setNotFound] = useState(false)
+  const [image, setImage] = useState<{ src: string; alt: string } | null>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const initialScrollDone = useRef(false)
+
+  useCopyDeterrents(pageRef)
+
+  useEffect(() => {
+    let stale = false
+    apiClient
+      .getConstitutionPages()
+      .then((res) => {
+        if (!stale) setLoad({ status: 'ready', pages: res.data })
+      })
+      .catch(() => {
+        if (!stale) setLoad({ status: 'error' })
+      })
+    return () => {
+      stale = true
+    }
+  }, [attempt])
+
+  const retry = () => {
+    setLoad({ status: 'loading' })
+    setAttempt((value) => value + 1)
+  }
+
+  const entries = useMemo(() => (load.status === 'ready' ? flattenForReading(load.pages) : []), [load])
+  const current = useCurrentEntry(entries)
+
+  // First render with data: scroll to the page named in the URL. Unknown page: stay at the top with a notice.
+  // Without a page, start at the top: the router keeps the previous page's scroll position.
+  useEffect(() => {
+    if (entries.length === 0 || initialScrollDone.current) {
+      return
+    }
+    const frame = requestAnimationFrame(() => {
+      const path = pathFromLocation(window.location.pathname)
+      const entry = findEntry(entries, path)
+      if (entry) {
+        scrollToEntry(entry.domId)
+      } else {
+        window.scrollTo(0, 0)
+        setNotFound(path !== null)
+      }
+      initialScrollDone.current = true
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [entries])
+
+  // On leaving, reset to the top so the next page does not open part-way down this long document.
+  useEffect(() => () => window.scrollTo(0, 0), [])
+
+  // The address bar follows the reader once the initial scroll has placed the page.
+  useEffect(() => {
+    if (initialScrollDone.current) {
+      replaceConstitutionUrl(current?.path ?? null)
+    }
+  }, [current])
+
+  const choose = useCallback((entry: ReadingEntry) => {
+    if (scrollToEntry(entry.domId)) {
+      replaceConstitutionUrl(entry.path)
+    }
+  }, [])
+
+  const closeImage = useCallback(() => setImage(null), [])
+
+  const ready = load.status === 'ready' && entries.length > 0
+  const currentPath = current?.path ?? null
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-[#3B60C9] text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">Constitution</h1>
-            <p className="text-sm sm:text-base mt-1 opacity-90">
-              গঠনতন্ত্র
-            </p>
-          </div>
-          <div className="flex flex-col lg:flex-row h-[calc(100vh-200px)] min-h-[600px]">
-            {/* Left Sidebar - Menu Items */}
-            <div className="w-full lg:w-80 border-r border-gray-200 bg-white overflow-y-auto">
-              <div className="p-4">
-                <nav className="space-y-1">
-                  {constitutionItems.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setSelectedItem(item)}
-                      className={`w-full text-left px-4 py-3 rounded-lg transition-colors ${
-                        selectedItem.id === item.id
-                          ? 'bg-[#3B60C9] text-white'
-                          : 'bg-white hover:bg-gray-100 border border-gray-200'
-                      }`}
-                    >
-                      <span className={`text-sm font-medium leading-relaxed ${
-                        selectedItem.id === item.id ? 'text-white' : 'text-black'
-                      }`}>
-                        {item.id}. {item.label}
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-              </div>
-            </div>
-
-            {/* Right Side - PDF Viewer */}
-            <div className="flex-1 flex flex-col">
-              <div className="p-4 sm:p-6 flex-1 overflow-hidden">
-                <div className="w-full h-full border border-gray-300 rounded-lg overflow-hidden bg-white">
-                  <iframe
-                    src={selectedItem.pdf}
-                    className="w-full h-full"
-                    title={selectedItem.label}
-                  />
-                </div>
-                <div className="mt-4 flex justify-center">
-                  <a
-                    href={selectedItem.pdf}
-                    download={`${selectedItem.label}.pdf`}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#3B60C9] text-white rounded-lg hover:bg-[#2d4ba3] transition-colors"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    Download PDF
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div ref={pageRef} data-constitution-page className="select-none" style={{ fontFamily: BANGLA_FONT_STACK }}>
+      <div data-print-notice className="hidden p-8 text-center text-lg text-[#111827] print:block">
+        Printing is not available for this page.
       </div>
+
+      {/* Mobile reading label, pinned under the site header (98px, 122px from sm). It is 18px tall, the gap
+          SECTION_SCROLL_MARGIN leaves above a scrolled-to heading, and its negative margin keeps it out of the
+          layout so showing or hiding it never moves the text. */}
+      {ready && current && (
+        <div
+          data-constitution-reading-label
+          className="sticky top-[98px] z-10 -mb-[18px] flex h-[18px] items-center border-b border-[#e5e7eb] bg-white px-4 text-[11px] leading-none text-[#374151] sm:top-[122px] lg:hidden print:hidden"
+        >
+          <span className="truncate">
+            {current.parent ? `${current.parent.title} › ${current.page.title}` : current.page.title}
+          </span>
+        </div>
+      )}
+
+      <BookletFrame
+        aside={
+          ready ? (
+            <ConstitutionToc entries={entries} currentPath={currentPath} onChoose={choose} variant="desktop" />
+          ) : undefined
+        }
+      >
+        <div className="text-[17px] text-[#111827]">
+          {notFound && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg border border-[#f59e0b] bg-[#fffbeb] px-4 py-3 text-center text-base text-[#92400e]"
+            >
+              Page not found. It may have been moved or hidden.
+            </p>
+          )}
+
+          <div data-constitution-start className="mb-8 flex flex-col items-center gap-3 text-center">
+            <img src={logoImage} alt="" className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24" />
+            <p className="text-xl font-bold sm:text-3xl">জাহাপুর মাধ্যমিক বিদ্যালয় অ্যালামনাই অ্যাসোসিয়েশন</p>
+            <p className="text-xs font-semibold tracking-wide sm:text-base">
+              JAHAPUR SECONDARY SCHOOL ALUMNI ASSOCIATION (JSSAA)
+            </p>
+            <h1 className="mt-1 border-y-2 border-[#111827] px-6 py-1 text-xl font-bold sm:text-2xl">গঠনতন্ত্র ২০২৬</h1>
+          </div>
+
+          {load.status === 'loading' && (
+            <div className="flex justify-center py-12" aria-label="Loading">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#e5e7eb] border-t-[#3B60C9]" />
+            </div>
+          )}
+
+          {load.status === 'error' && (
+            <div className="flex flex-col items-center gap-3 py-12 text-center">
+              <p className="text-base text-[#b91c1c]">Could not load the constitution.</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="rounded-lg bg-[#3B60C9] px-4 py-2 text-sm text-white hover:bg-[#2d4ba3]"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {load.status === 'ready' && entries.length === 0 && (
+            <p className="py-12 text-center text-base text-[#374151]">The constitution has not been published yet.</p>
+          )}
+
+          {ready && (
+            <>
+              <div className="lg:hidden">
+                <ConstitutionToc entries={entries} currentPath={currentPath} onChoose={choose} variant="mobile" />
+              </div>
+              <div data-constitution-text className="pb-4">
+                {entries.map((entry) => (
+                  <EntrySection key={entry.path} entry={entry} onImageClick={setImage} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </BookletFrame>
+
+      <ImageViewer image={image} onClose={closeImage} />
     </div>
   )
 }

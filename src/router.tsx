@@ -184,15 +184,29 @@ const membershipInstructionsRoute = createRoute({
   ),
 })
 
-// Constitution route
+// Constitution routes: the start page, a page and a subpage all render the same continuous document
+const constitutionPage = () => (
+  <HomepageLayout>
+    <Constitution />
+  </HomepageLayout>
+)
+
 const constitutionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/constitution',
-  component: () => (
-    <HomepageLayout>
-      <Constitution />
-    </HomepageLayout>
-  ),
+  component: constitutionPage,
+})
+
+const constitutionPageRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/constitution/$slug',
+  component: constitutionPage,
+})
+
+const constitutionSubpageRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/constitution/$slug/$childSlug',
+  component: constitutionPage,
 })
 
 // Login route (optional search: ?redirect=/path to go after login)
@@ -497,6 +511,8 @@ const routeTree = rootRoute.addChildren([
   batchRepresentativesRoute,
   membershipInstructionsRoute,
   constitutionRoute,
+  constitutionPageRoute,
+  constitutionSubpageRoute,
   scholarshipRoute,
   newsEventsRoute,
   newsDetailRoute,

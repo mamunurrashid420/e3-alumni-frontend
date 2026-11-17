@@ -28,7 +28,9 @@ export function ConstitutionHtml({ html, onImageClick, className }: Constitution
   const clean = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
-    ALLOWED_URI_REGEXP: /^(?:https?:|mailto:)/i,
+    // DOMPurify checks every non-data attribute value against this, not only href/src, so values without a
+    // scheme (width="615", colspan="2", relative paths) must pass; any scheme other than http(s)/mailto fails.
+    ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   })
 
   const options: HTMLReactParserOptions = {
