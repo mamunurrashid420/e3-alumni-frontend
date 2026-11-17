@@ -39,6 +39,7 @@ import type {
   JobListing,
   HomepageResponse,
   SiteSettings,
+  ConstitutionPage,
 } from '@/types/api';
 import { endpoints } from './endpoints';
 import { getCookie, setCookie, removeCookie } from '@/lib/cookie';
@@ -543,6 +544,12 @@ class ApiClient {
   /** Admin-editable site settings (public). */
   async getSiteSettings(): Promise<{ data: SiteSettings }> {
     const response = await this.client.get<{ data: SiteSettings }>(endpoints.siteSettings);
+    return response.data;
+  }
+
+  /** Constitution pages as a two-level tree (public, hidden pages omitted). */
+  async getConstitutionPages(): Promise<{ data: ConstitutionPage[] }> {
+    const response = await this.client.get<{ data: ConstitutionPage[] }>(endpoints.constitutionPages);
     return response.data;
   }
 

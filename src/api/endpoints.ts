@@ -58,6 +58,7 @@ export const endpoints = {
 
   // Site settings (public): leadership messages, ticker speed, payment details, footer and social links
   siteSettings: `${API_BASE}/site-settings`,
+  constitutionPages: `${API_BASE}/constitution-pages`,
   stats: `${API_BASE}/stats`,
   galleryPhotos: `${API_BASE}/gallery-photos`,
   notices: `${API_BASE}/notices`,

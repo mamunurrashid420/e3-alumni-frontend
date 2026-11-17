@@ -203,3 +203,15 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Constitution page HTML: indent and hanging combine additively (matches the admin editor). */
+.constitution-html p[data-indent='1'] { padding-left: 2em; }
+.constitution-html p[data-indent='2'] { padding-left: 4em; }
+.constitution-html p[data-indent='3'] { padding-left: 6em; }
+.constitution-html p[data-hanging='true'] { margin: 0.125rem 0; padding-left: 2.25em; text-indent: -2.25em; }
+.constitution-html p[data-hanging='true'][data-indent='1'] { padding-left: 4.25em; }
+.constitution-html p[data-hanging='true'][data-indent='2'] { padding-left: 6.25em; }
+.constitution-html p[data-hanging='true'][data-indent='3'] { padding-left: 8.25em; }
+.constitution-html [data-align='left'] { text-align: left; }
+.constitution-html [data-align='center'] { text-align: center; }
+.constitution-html [data-align='right'] { text-align: right; }

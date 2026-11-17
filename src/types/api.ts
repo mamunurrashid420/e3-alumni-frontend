@@ -548,3 +548,15 @@ export interface Program {
   is_visible: boolean;
   sort_order: number;
 }
+
+// Admin-managed constitution pages (public tree; `content` is sanitized HTML)
+export interface ConstitutionPage {
+  id: number;
+  parent_id: number | null;
+  title: string;
+  slug: string;
+  content: string | null;
+  sort_order: number;
+  is_hidden: boolean;
+  children?: ConstitutionPage[];
+}
