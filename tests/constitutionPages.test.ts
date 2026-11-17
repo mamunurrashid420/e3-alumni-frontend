@@ -35,3 +35,13 @@ test('finds entries and misses hidden or unknown paths', () => {
 test('builds dom ids without slashes', () => {
   assert.equal(domIdForPath('articles/article-1'), 'cp-articles--article-1')
 })
+
+test('leaves out hidden pages and the subpages of a hidden page', () => {
+  const hidden = (p: ConstitutionPage) => ({ ...p, is_hidden: true })
+  const withHidden = [
+    page(1, 'introduction', [page(2, 'publisher', [], 1), hidden(page(3, 'preamble', [], 1))]),
+    hidden(page(4, 'articles', [page(5, 'article-1', [], 4)])),
+    page(6, 'appendix'),
+  ]
+  assert.deepEqual(flattenForReading(withHidden).map((e) => e.path), ['introduction', 'introduction/publisher', 'appendix'])
+})

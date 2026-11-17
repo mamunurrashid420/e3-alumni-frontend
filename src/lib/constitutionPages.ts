@@ -16,7 +16,10 @@ export function domIdForPath(path: string): string {
   return 'cp-' + path.replaceAll('/', '--')
 }
 
-/** Pages in reading order: a page, its subpages, then the next page. Input order is trusted. */
+/**
+ * Pages in reading order: a page, its subpages, then the next page. Input order is trusted. Hidden pages
+ * and the subpages of a hidden page are left out (the API includes them for a signed-in super admin).
+ */
 export function flattenForReading(pages: ConstitutionPage[]): ReadingEntry[] {
   const entries: ReadingEntry[] = []
   const push = (page: ConstitutionPage, parent: ConstitutionPage | null) => {
@@ -24,9 +27,10 @@ export function flattenForReading(pages: ConstitutionPage[]): ReadingEntry[] {
     entries.push({ page, parent, path, domId: domIdForPath(path) })
   }
   for (const page of pages) {
+    if (page.is_hidden) continue
     push(page, null)
     for (const child of page.children ?? []) {
-      push(child, page)
+      if (!child.is_hidden) push(child, page)
     }
   }
   return entries

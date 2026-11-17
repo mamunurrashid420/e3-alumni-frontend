@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import DOMPurify from 'dompurify'
 import parse, { domToReact, Element } from 'html-react-parser'
 import type { DOMNode, HTMLReactParserOptions } from 'html-react-parser'
@@ -13,23 +14,25 @@ const ALLOWED_ATTR = [
   'data-align', 'data-indent', 'data-hanging', 'data-size',
 ]
 
+type ImageClickHandler = (img: { src: string; alt: string }) => void
+
 interface ConstitutionHtmlProps {
   html: string
-  onImageClick: (img: { src: string; alt: string }) => void
+  /** Keep this stable (e.g. a state setter or useCallback): a new function re-cleans and re-parses the HTML. */
+  onImageClick: ImageClickHandler
   className?: string
 }
 
-/**
- * Renders admin-written constitution HTML. Cleaned with DOMPurify, then turned into React elements;
- * never injected with dangerouslySetInnerHTML. Indent/hanging/alignment rules live in globals.css
- * under `.constitution-html` because indent and hanging must combine on one paragraph.
- */
-export function ConstitutionHtml({ html, onImageClick, className }: ConstitutionHtmlProps) {
+/** Cleans the HTML with DOMPurify and turns it into React elements. */
+function renderHtml(html: string, onImageClick: ImageClickHandler) {
   const clean = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
-    // DOMPurify checks every non-data attribute value against this, not only href/src, so values without a
-    // scheme (width="615", colspan="2", relative paths) must pass; any scheme other than http(s)/mailto fails.
+    // Only the four layout data attributes named in ALLOWED_ATTR survive; any other data-* is removed.
+    ALLOW_DATA_ATTR: false,
+    // DOMPurify checks every allowed attribute value against this (the data-* ones too, with ALLOW_DATA_ATTR
+    // off), not only href/src, so values without a scheme (width="615", colspan="2", data-align="center",
+    // relative paths) must pass; any scheme other than http(s)/mailto fails.
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   })
 
@@ -63,6 +66,18 @@ export function ConstitutionHtml({ html, onImageClick, className }: Constitution
     },
   }
 
+  return parse(clean, options)
+}
+
+/**
+ * Renders admin-written constitution HTML. Cleaned with DOMPurify, then turned into React elements;
+ * never injected with dangerouslySetInnerHTML. Indent/hanging/alignment rules live in globals.css
+ * under `.constitution-html` because indent and hanging must combine on one paragraph.
+ * Cleaning and parsing run again only when `html` or `onImageClick` changes.
+ */
+export function ConstitutionHtml({ html, onImageClick, className }: ConstitutionHtmlProps) {
+  const content = useMemo(() => renderHtml(html, onImageClick), [html, onImageClick])
+
   return (
     <div
       className={cn(
@@ -84,7 +99,7 @@ export function ConstitutionHtml({ html, onImageClick, className }: Constitution
         className,
       )}
     >
-      {parse(clean, options)}
+      {content}
     </div>
   )
 }

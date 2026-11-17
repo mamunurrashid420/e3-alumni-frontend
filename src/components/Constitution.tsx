@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import logoImage from '@/assets/alumni/logo.jpg'
 import { apiClient } from '@/api/client'
@@ -21,7 +21,8 @@ function hasContent(html: string | null): html is string {
   return html !== null && html.trim() !== ''
 }
 
-function EntrySection({
+/** Memoised: moving between sections re-renders the page, but each entry and the image handler stay the same. */
+const EntrySection = memo(function EntrySection({
   entry,
   onImageClick,
 }: {
@@ -41,7 +42,7 @@ function EntrySection({
       {hasContent(entry.page.content) && <ConstitutionHtml html={entry.page.content} onImageClick={onImageClick} />}
     </section>
   )
-}
+})
 
 /**
  * The constitution as one continuous scroll of the admin-managed pages. Every page has its own URL
@@ -235,6 +236,7 @@ export function Constitution() {
                 <ConstitutionToc entries={entries} currentPath={currentPath} onChoose={choose} variant="mobile" />
               </div>
               <div data-constitution-text className="pb-4">
+                {/* setImage is a state setter, so EntrySection's props stay equal across renders. */}
                 {entries.map((entry) => (
                   <EntrySection key={entry.path} entry={entry} onImageClick={setImage} />
                 ))}

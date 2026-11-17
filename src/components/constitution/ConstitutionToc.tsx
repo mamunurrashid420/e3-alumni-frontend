@@ -40,6 +40,10 @@ function TocList({
   onChoose: (entry: ReadingEntry) => void
 }) {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, entry: ReadingEntry) => {
+    // Modified or non-primary clicks (new tab, new window, download) go to the real href.
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return
+    }
     event.preventDefault()
     onChoose(entry)
   }

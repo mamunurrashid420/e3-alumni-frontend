@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { ReadingEntry } from '@/lib/constitutionPages'
 
-/** Marks the title block above the first page; while it is the first thing in the band, no entry is current. */
-const START_MARKER = 'data-constitution-start'
+/**
+ * How far below a section's scrolled-to position (its scroll margin) its top may sit and still make it the
+ * current entry. Must stay below the shortest distance between two entry tops (52px: an empty page's heading
+ * plus the gap to the next heading), so a section landed by scrollIntoView is current even when the next
+ * one starts right under it.
+ */
+const ACTIVATION_OFFSET = 32
 
 /**
- * The entry being read: of the sections inside the band just below the sticky header, the first in
- * reading order. Null while the title block is the first thing in the band (the start of the document).
- * The last entry is kept while the band is momentarily empty.
+ * The entry being read: the last section whose top has reached the activation line, which sits just below
+ * where a scrolled-to section lands (its scroll margin, read from the CSS so it follows the breakpoint).
+ * A TOC click or deep link, even to an empty page, therefore keeps its own entry current. Null above the
+ * first section (the title block at the start of the document).
  */
 export function useCurrentEntry(entries: ReadingEntry[]): ReadingEntry | null {
   const [current, setCurrent] = useState<ReadingEntry | null>(null)
@@ -16,35 +22,48 @@ export function useCurrentEntry(entries: ReadingEntry[]): ReadingEntry | null {
     if (entries.length === 0) {
       return
     }
-    const byPath = new Map(entries.map((entry) => [entry.path, entry]))
-    // The title block sorts before every entry.
-    const order = new Map<string | null, number>(entries.map((entry, index) => [entry.path, index]))
-    order.set(null, -1)
-    const inBand = new Set<string | null>()
+    const sections = entries.map((entry) => document.getElementById(entry.domId))
 
-    const observer = new IntersectionObserver(
-      (records) => {
-        for (const record of records) {
-          const target = record.target as HTMLElement
-          const path = target.hasAttribute(START_MARKER) ? null : (target.dataset.constitutionEntry ?? null)
-          if (record.isIntersecting) {
-            inBand.add(path)
-          } else {
-            inBand.delete(path)
-          }
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const first = sections.find((section) => section !== null)
+      if (!first) {
+        return
+      }
+      const line = (parseFloat(getComputedStyle(first).scrollMarginTop) || 0) + ACTIVATION_OFFSET
+      let found: ReadingEntry | null = null
+      // Sections are in reading order, so their tops only grow: stop at the first one below the line.
+      for (let index = 0; index < entries.length; index++) {
+        const section = sections[index]
+        if (!section) {
+          continue
         }
-        if (inBand.size === 0) {
-          return
+        if (section.getBoundingClientRect().top > line) {
+          break
         }
-        const first = [...inBand].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))[0]
-        setCurrent(first === null ? null : (byPath.get(first) ?? null))
-      },
-      { rootMargin: '-160px 0px -65% 0px' },
-    )
-    document
-      .querySelectorAll<HTMLElement>(`[data-constitution-entry], [${START_MARKER}]`)
-      .forEach((target) => observer.observe(target))
-    return () => observer.disconnect()
+        found = entries[index]
+      }
+      setCurrent(found)
+    }
+    const schedule = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(update)
+      }
+    }
+
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    // A breakpoint change moves the line; images loading move the sections without a scroll.
+    window.addEventListener('resize', schedule)
+    const resizeObserver = new ResizeObserver(schedule)
+    resizeObserver.observe(document.body)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      resizeObserver.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [entries])
 
   return current
