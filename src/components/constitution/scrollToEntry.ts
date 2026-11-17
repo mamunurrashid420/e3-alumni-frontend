@@ -1,17 +1,24 @@
+import type { AnyRouter } from '@tanstack/react-router'
+
 /** URL of a constitution page, e.g. '/constitution/articles/article-5'; the start page for null. */
 export function constitutionUrl(path: string | null): string {
   return path === null ? '/constitution' : `/constitution/${path}`
 }
 
 /**
- * Points the address bar at a constitution page without adding a history entry.
- * The router's own state object is kept so Back/Forward keep working.
+ * Points the address bar at a constitution page without adding a history entry. It goes through the
+ * router (not window.history) so the router's own location stays in step: a later link to /constitution
+ * is then a real navigation instead of a no-op "same URL". `resetScroll: false` stops the router from
+ * scrolling to the top after the change. Returns whether a navigation was started.
  */
-export function replaceConstitutionUrl(path: string | null): void {
+export function replaceConstitutionUrl(router: AnyRouter, path: string | null): boolean {
   const url = constitutionUrl(path)
-  if (window.location.pathname !== url) {
-    window.history.replaceState(window.history.state, '', url)
+  // Compared without a trailing slash, as the router does: '/constitution/x/' already is '/constitution/x'.
+  if (router.latestLocation.pathname.replace(/\/+$/, '') === url) {
+    return false
   }
+  void router.navigate({ href: url, replace: true, resetScroll: false, ignoreBlocker: true })
+  return true
 }
 
 /** Scrolls to a constitution entry by dom id (its scroll-margin keeps it below the sticky site header). */

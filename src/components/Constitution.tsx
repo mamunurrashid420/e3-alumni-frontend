@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 import logoImage from '@/assets/alumni/logo.jpg'
 import { apiClient } from '@/api/client'
 import type { ConstitutionPage } from '@/types/api'
@@ -8,7 +9,7 @@ import { ConstitutionHtml } from '@/components/constitution/ConstitutionHtml'
 import { ConstitutionToc } from '@/components/constitution/ConstitutionToc'
 import { ImageViewer } from '@/components/constitution/ImageViewer'
 import { SECTION_SCROLL_MARGIN } from '@/components/constitution/layout'
-import { replaceConstitutionUrl, scrollToEntry } from '@/components/constitution/scrollToEntry'
+import { constitutionUrl, replaceConstitutionUrl, scrollToEntry } from '@/components/constitution/scrollToEntry'
 import { useCurrentEntry } from '@/components/constitution/useCurrentEntry'
 import { useCopyDeterrents } from '@/components/constitution/useCopyDeterrents'
 
@@ -52,6 +53,7 @@ export function Constitution() {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [notFound, setNotFound] = useState(false)
   const [image, setImage] = useState<{ src: string; alt: string } | null>(null)
+  const router = useRouter()
   const pageRef = useRef<HTMLDivElement>(null)
   const initialScrollDone = useRef(false)
 
@@ -80,41 +82,78 @@ export function Constitution() {
   const entries = useMemo(() => (load.status === 'ready' ? flattenForReading(load.pages) : []), [load])
   const current = useCurrentEntry(entries)
 
-  // First render with data: scroll to the page named in the URL. Unknown page: stay at the top with a notice.
-  // Without a page, start at the top: the router keeps the previous page's scroll position.
-  useEffect(() => {
-    if (entries.length === 0 || initialScrollDone.current) {
-      return
-    }
-    const frame = requestAnimationFrame(() => {
-      const path = pathFromLocation(window.location.pathname)
+  // Puts the reader where a URL points: its entry, or the top (with a notice when the page is unknown).
+  const goToLocation = useCallback(
+    (pathname: string) => {
+      const path = pathFromLocation(pathname)
       const entry = findEntry(entries, path)
       if (entry) {
         scrollToEntry(entry.domId)
       } else {
         window.scrollTo(0, 0)
-        setNotFound(path !== null)
       }
+      setNotFound(!entry && path !== null)
+    },
+    [entries],
+  )
+
+  // First render with data: go to the page named in the URL. Without a page, start at the top: the router
+  // keeps the previous page's scroll position.
+  useEffect(() => {
+    if (entries.length === 0 || initialScrollDone.current) {
+      return
+    }
+    const frame = requestAnimationFrame(() => {
+      goToLocation(window.location.pathname)
       initialScrollDone.current = true
     })
     return () => cancelAnimationFrame(frame)
-  }, [entries])
+  }, [entries, goToLocation])
 
   // On leaving, reset to the top so the next page does not open part-way down this long document.
   useEffect(() => () => window.scrollTo(0, 0), [])
 
+  // URLs this page put in the address bar itself; any other router location change while mounted (a
+  // header link to /constitution, Back/Forward between constitution entries) is a navigation to follow.
+  const ownUrls = useRef(new Set<string>())
+  const syncUrl = useCallback(
+    (path: string | null) => {
+      if (replaceConstitutionUrl(router, path)) {
+        ownUrls.current.add(constitutionUrl(path))
+      }
+    },
+    [router],
+  )
+
+  const routerPathname = useRouterState({ select: (state) => state.location.pathname })
+  useEffect(() => {
+    if (!initialScrollDone.current || !/^\/constitution(?:\/|$)/.test(routerPathname)) {
+      return
+    }
+    if (ownUrls.current.has(routerPathname)) {
+      // Router locations arrive in order, so every earlier own URL is settled too.
+      ownUrls.current.clear()
+      return
+    }
+    const frame = requestAnimationFrame(() => goToLocation(routerPathname))
+    return () => cancelAnimationFrame(frame)
+  }, [routerPathname, goToLocation])
+
   // The address bar follows the reader once the initial scroll has placed the page.
   useEffect(() => {
     if (initialScrollDone.current) {
-      replaceConstitutionUrl(current?.path ?? null)
+      syncUrl(current?.path ?? null)
     }
-  }, [current])
+  }, [current, syncUrl])
 
-  const choose = useCallback((entry: ReadingEntry) => {
-    if (scrollToEntry(entry.domId)) {
-      replaceConstitutionUrl(entry.path)
-    }
-  }, [])
+  const choose = useCallback(
+    (entry: ReadingEntry) => {
+      if (scrollToEntry(entry.domId)) {
+        syncUrl(entry.path)
+      }
+    },
+    [syncUrl],
+  )
 
   const closeImage = useCallback(() => setImage(null), [])
 
