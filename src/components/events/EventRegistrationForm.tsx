@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { BATCH_YEAR_OPTIONS } from '@/lib/siteSettings'
 import {
   batchFromProfile,
+  clampCount,
   feeTotal,
   formatBatch,
   formatTaka,
@@ -46,7 +47,11 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
   const fetchUser = useAuthStore((s) => s.fetchUser)
   const fees = useMemo(() => visibleFees(event.fees ?? [], asMember), [event.fees, asMember])
 
-  const [counts, setCounts] = useState<Record<number, number>>(() => initialCounts(event.fees ?? [], asMember))
+  // What the person typed in each count box; clamped only when used, so clearing a box to type a
+  // new number never snaps it back to the minimum.
+  const [rawCounts, setRawCounts] = useState<Record<number, string>>(() =>
+    Object.fromEntries(Object.entries(initialCounts(event.fees ?? [], asMember)).map(([id, n]) => [id, String(n)])),
+  )
   const [name, setName] = useState('')
   const [fatherName, setFatherName] = useState('')
   const [gender, setGender] = useState<'' | 'MALE' | 'FEMALE' | 'OTHER'>('')
@@ -83,13 +88,14 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
     }
   }, [asMember, user, fetchUser])
 
+  const minFor = (type: string) => (type === 'guest' && !asMember ? 1 : 0)
+  const counts: Record<number, number> = Object.fromEntries(
+    fees.map((fee) => [fee.id, clampCount(rawCounts[fee.id] ?? '', minFor(fee.type))]),
+  )
   const total = feeTotal(event.fees ?? [], counts, asMember)
   const isCompetition = event.is_competition
 
-  const setCount = (feeId: number, raw: string, min: number) => {
-    const n = raw === '' ? min : Math.max(min, Math.min(50, Math.floor(Number(raw)) || 0))
-    setCounts((prev) => ({ ...prev, [feeId]: n }))
-  }
+  const setRawCount = (feeId: number, raw: string) => setRawCounts((prev) => ({ ...prev, [feeId]: raw }))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -226,7 +232,7 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
         <legend className={labelClass}>Event fee</legend>
         {fees.map((fee) => {
           const isOwnMemberRow = fee.type === 'member'
-          const min = fee.type === 'guest' && !asMember ? 1 : 0
+          const min = minFor(fee.type)
           const label = isOwnMemberRow ? 'Member (you)' : fee.type === 'guest' && !asMember ? 'Guest (including you)' : fee.name
           return (
             <div key={fee.id} className="flex items-center gap-2 text-sm">
@@ -239,8 +245,9 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
                   type="number"
                   min={min}
                   max={50}
-                  value={counts[fee.id] ?? min}
-                  onChange={(e) => setCount(fee.id, e.target.value, min)}
+                  value={rawCounts[fee.id] ?? String(min)}
+                  onChange={(e) => setRawCount(fee.id, e.target.value)}
+                  onBlur={() => setRawCount(fee.id, String(counts[fee.id]))}
                   className="w-[72px]"
                 />
               )}

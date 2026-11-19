@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   batchFromProfile,
+  clampCount,
   feeTotal,
   formatBatch,
   formatTaka,
@@ -50,4 +51,14 @@ test('taka amounts drop poisha only when whole', () => {
   assert.equal(formatTaka(2500), '৳2,500')
   assert.equal(formatTaka(999.99), '৳999.99')
   assert.equal(formatTaka(0), '৳0')
+})
+
+test('a typed count is clamped only when used, so clearing the box never snaps it back', () => {
+  assert.equal(clampCount('', 1), 1)
+  assert.equal(clampCount('3', 1), 3)
+  assert.equal(clampCount('13', 0), 13)
+  assert.equal(clampCount('99', 0), 50)
+  assert.equal(clampCount('-2', 1), 1)
+  assert.equal(clampCount('2.7', 0), 2)
+  assert.equal(clampCount('abc', 0), 0)
 })

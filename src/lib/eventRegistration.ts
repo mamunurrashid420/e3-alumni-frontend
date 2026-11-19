@@ -54,3 +54,10 @@ export function formatTaka(amount: number): string {
     maximumFractionDigits: 2,
   })}`
 }
+
+/** Turn what was typed in a count box into a count between `min` and 50 (blank counts as `min`). */
+export function clampCount(raw: string, min: number): number {
+  const n = Math.floor(Number(raw))
+  if (raw.trim() === '' || Number.isNaN(n)) return min
+  return Math.max(min, Math.min(50, n))
+}
