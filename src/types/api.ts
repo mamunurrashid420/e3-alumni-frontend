@@ -402,6 +402,23 @@ export interface Event {
   updated_at: string;
 }
 
+/** What the registration form sends; fees come from the server, counts are per fee id. */
+export interface EventRegistrationPayload {
+  counts: Record<number, number>;
+  name?: string;
+  father_name?: string;
+  gender?: 'MALE' | 'FEMALE' | 'OTHER' | '';
+  phone?: string;
+  address?: string;
+  ssc_jsc?: string;
+  occupation?: string;
+  team_name?: string;
+  team_member_count?: number | null;
+  guest_details?: string;
+  notes?: string;
+  payment_document?: File | null;
+}
+
 export interface EventListResponse {
   data: Event[];
 }

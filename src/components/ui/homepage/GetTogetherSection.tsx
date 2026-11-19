@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react'
-import { apiClient } from '@/api/client'
 import type { Event } from '@/types/api'
 import { useAuthStore } from '@/stores/authStore'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { toast } from 'sonner'
+import { EventRegistrationForm } from '@/components/events/EventRegistrationForm'
 
 function formatEventDate(iso: string) {
   const d = new Date(iso)
@@ -28,17 +25,6 @@ interface GetTogetherSectionProps {
 export function GetTogetherSection({ events, loading, currentIndex, onPrev, onNext }: GetTogetherSectionProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [guestModalEvent, setGuestModalEvent] = useState<Event | null>(null)
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [address, setAddress] = useState('')
-  const [sscJsc, setSscJsc] = useState('')
-  const [guestCount, setGuestCount] = useState(0)
-  const [guestDetails, setGuestDetails] = useState('')
-  const [participantFee, setParticipantFee] = useState<number | ''>('')
-  const [totalFees, setTotalFees] = useState<number | ''>('')
-  const [paymentDocument, setPaymentDocument] = useState<File | null>(null)
-  const [notes, setNotes] = useState('')
-  const [submitting, setSubmitting] = useState(false)
 
   const currentEvent = events[currentIndex]
   const hasMultiple = events.length > 1
@@ -88,49 +74,7 @@ export function GetTogetherSection({ events, loading, currentIndex, onPrev, onNe
     }
   }, [currentEvent?.id, currentEvent?.registration_closes_at])
 
-  const handleGuestRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!guestModalEvent || submitting) return
-    setSubmitting(true)
-    try {
-      await apiClient.registerGuestForEvent(guestModalEvent.id, {
-        name: name.trim(),
-        phone: phone.trim(),
-        address: address.trim(),
-        ssc_jsc: sscJsc.trim() || undefined,
-        guest_count: guestCount || undefined,
-        guest_details: guestDetails.trim() || undefined,
-        participant_fee: guestModalEvent.fee ?? (participantFee === '' ? undefined : Number(participantFee)),
-        total_fees: guestModalEvent.fee != null ? guestModalEvent.fee * (1 + guestCount) : (totalFees === '' ? undefined : Number(totalFees)),
-        payment_document: paymentDocument ?? undefined,
-        notes: notes.trim() || undefined,
-      })
-      toast.success('Registered successfully.')
-      closeGuestModal()
-    } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'message' in err
-          ? (err as { message: string }).message
-          : 'Registration failed'
-      toast.error(msg)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const closeGuestModal = () => {
-    setGuestModalEvent(null)
-    setName('')
-    setPhone('')
-    setAddress('')
-    setSscJsc('')
-    setGuestCount(0)
-    setGuestDetails('')
-    setParticipantFee('')
-    setTotalFees('')
-    setPaymentDocument(null)
-    setNotes('')
-  }
+  const closeGuestModal = () => setGuestModalEvent(null)
 
   return (
     <div className="flex flex-col h-full justify-center px-4 md:px-6 lg:px-8 py-4 md:py-6">
@@ -140,161 +84,14 @@ export function GetTogetherSection({ events, loading, currentIndex, onPrev, onNe
           <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold text-black mb-1">Event registration</h3>
             <p className="text-sm text-black/70 mb-4 font-medium">{guestModalEvent.title}</p>
-            <form onSubmit={handleGuestRegisterSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="gettogether_guest_name" className="block text-sm font-medium text-black mb-1">
-                  Name <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="gettogether_guest_name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Full name"
-                  required
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_guest_phone" className="block text-sm font-medium text-black mb-1">
-                  Mobile number <span className="text-red-600">*</span>
-                </label>
-                <Input
-                  id="gettogether_guest_phone"
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Mobile number"
-                  required
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_guest_ssc_jsc" className="block text-sm font-medium text-black mb-1">
-                  SSC Batch
-                </label>
-                <Input
-                  id="gettogether_guest_ssc_jsc"
-                  type="text"
-                  value={sscJsc}
-                  onChange={(e) => setSscJsc(e.target.value)}
-                  placeholder="e.g. SSC 2010"
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_guest_address" className="block text-sm font-medium text-black mb-1">
-                  Address <span className="text-red-600">*</span>
-                </label>
-                <textarea
-                  id="gettogether_guest_address"
-                  rows={2}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Address"
-                  required
-                  className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_guest_count" className="block text-sm font-medium text-black mb-1">
-                  Guest numbers
-                </label>
-                <Input
-                  id="gettogether_guest_count"
-                  type="number"
-                  min={0}
-                  max={50}
-                  value={guestCount || ''}
-                  onChange={(e) => setGuestCount(parseInt(e.target.value, 10) || 0)}
-                  className="max-w-[120px]"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_guest_details" className="block text-sm font-medium text-black mb-1">
-                  Guest details
-                </label>
-                <textarea
-                  id="gettogether_guest_details"
-                  rows={2}
-                  value={guestDetails}
-                  onChange={(e) => setGuestDetails(e.target.value)}
-                  placeholder="Names or details of guests (optional)"
-                  className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-black mb-1">
-                  Event fee (per person)
-                </label>
-                {guestModalEvent.fee != null ? (
-                  <p className="text-sm text-black-600 bg-muted/50 rounded-md px-3 py-2 max-w-[200px]">{guestModalEvent.fee} (same for you and each guest)</p>
-                ) : (
-                  <Input
-                    id="gettogether_participant_fee"
-                    type="number"
-                    min={0}
-                    step={0.01}
-                    value={participantFee === '' ? '' : participantFee}
-                    onChange={(e) => setParticipantFee(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="Optional"
-                    className="max-w-[160px]"
-                  />
-                )}
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-black mb-1">
-                  Total fees
-                </label>
-                {guestModalEvent.fee != null ? (
-                  <p className="text-sm text-black-600 bg-muted/50 rounded-md px-3 py-2 max-w-[200px]">{guestModalEvent.fee * (1 + guestCount)} ({guestModalEvent.fee} × {1 + guestCount} person(s))</p>
-                ) : (
-                  <Input
-                    id="gettogether_total_fees"
-                    type="number"
-                    min={0}
-                    step={0.01}
-                    value={totalFees === '' ? '' : totalFees}
-                    onChange={(e) => setTotalFees(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="Optional total amount"
-                    className="max-w-[160px]"
-                  />
-                )}
-              </div>
-              <div>
-                <label htmlFor="gettogether_payment_document" className="block text-sm font-medium text-black mb-1">
-                  Upload payment documents
-                </label>
-                <Input
-                  id="gettogether_payment_document"
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => setPaymentDocument(e.target.files?.[0] ?? null)}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label htmlFor="gettogether_notes" className="block text-sm font-medium text-black mb-1">
-                  Notes (optional)
-                </label>
-                <textarea
-                  id="gettogether_notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Dietary requirements, special requests..."
-                  className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? 'Submitting...' : 'Submit registration'}
-                </Button>
-                <Button type="button" variant="outline" onClick={closeGuestModal} disabled={submitting}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
+            <EventRegistrationForm
+              key={guestModalEvent.id}
+              event={guestModalEvent}
+              mode="guest"
+              idPrefix="gettogether"
+              onRegistered={closeGuestModal}
+              onCancel={closeGuestModal}
+            />
           </div>
         </div>
       )}
