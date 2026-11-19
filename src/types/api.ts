@@ -360,6 +360,26 @@ export interface EventPhoto {
   sort_order: number;
 }
 
+export type EventKind =
+  | 'reunion'
+  | 'get_together'
+  | 'picnic'
+  | 'study_tour'
+  | 'other_gathering'
+  | 'sports'
+  | 'debate'
+  | 'fair'
+  | 'other_competition';
+
+export type EventFeeType = 'member' | 'guest' | 'extra';
+
+export interface EventFee {
+  id: number;
+  type: EventFeeType;
+  name: string;
+  amount: number;
+}
+
 export interface Event {
   id: number;
   title: string;
@@ -371,7 +391,10 @@ export interface Event {
   registration_closes_at: string;
   status: EventStatus;
   cover_photo: string | null;
-  fee: number | null;
+  kind: EventKind;
+  kind_label: string;
+  is_competition: boolean;
+  fees: EventFee[];
   photos?: EventPhoto[];
   registration_count?: number;
   is_registered?: boolean;
