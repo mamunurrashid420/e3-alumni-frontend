@@ -44,6 +44,7 @@ const aboutMenu: MenuEntry[] = [
   { label: 'Mission & Vision', href: '/about/mission-vision' },
   { label: 'Messages from the President & Secretary General', href: '/about/president' },
   { label: 'Committees', children: committeesMenu },
+  { label: 'Teachers & Staff', href: '/about/teachers' },
   { label: 'Honor Board', href: '/about/honor-board' },
   { label: 'Batch Representatives', href: '/about/batch-representatives' },
   { label: 'Instructions to apply for membership', href: '/about/membership-instructions' },

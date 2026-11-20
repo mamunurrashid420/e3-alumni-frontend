@@ -628,3 +628,22 @@ export interface ConstitutionPage {
   is_hidden: boolean;
   children?: ConstitutionPage[];
 }
+
+/** A teacher as the public sees them: only these fields ever leave the server. */
+export interface PublicTeacher {
+  id: number
+  name: string
+  name_bangla: string | null
+  photo: string | null
+  post: string | null
+  class_teacher_of: string | null
+  department: string | null
+  highest_educational_degree: string | null
+  is_deceased: boolean
+}
+
+/** The Teachers & Staff page: serving staff, then retired and deceased teachers. */
+export interface TeachersResponse {
+  current: PublicTeacher[]
+  former: PublicTeacher[]
+}

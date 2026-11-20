@@ -23,6 +23,7 @@ import { ExecutiveMembers } from '@/components/ExecutiveMembers'
 import { Constitution } from '@/components/Constitution'
 import { ConveningCommittee } from '@/components/ConveningCommittee'
 import { AdvisoryBody } from '@/components/AdvisoryBody'
+import { Teachers } from '@/components/Teachers'
 import { SubCommittees } from '@/components/SubCommittees'
 import { findSubCommittee } from '@/lib/subCommittees'
 import { HonorBoard } from '@/components/HonorBoard'
@@ -132,6 +133,17 @@ const conveningCommitteeRoute = createRoute({
   component: () => (
     <HomepageLayout>
       <ConveningCommittee />
+    </HomepageLayout>
+  ),
+})
+
+// Teachers & Staff route
+const teachersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about/teachers',
+  component: () => (
+    <HomepageLayout>
+      <Teachers />
     </HomepageLayout>
   ),
 })
@@ -541,6 +553,7 @@ const routeTree = rootRoute.addChildren([
   executiveMembersRoute,
   conveningCommitteeRoute,
   advisoryBodyRoute,
+  teachersRoute,
   subCommitteesIndexRoute,
   subCommitteeRoute,
   honorBoardRoute,
