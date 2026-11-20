@@ -15,6 +15,8 @@ import type {
   PublicMember,
   ConveningCommitteeMember,
   AdvisoryBodyMember,
+  SubCommitteeMember,
+  SubCommitteeSlug,
   HonorBoardEntry,
   BatchRepresentative,
   AboutListResponse,
@@ -330,6 +332,13 @@ class ApiClient {
       endpoints.advisoryBody,
       { params: term ? { term } : {} }
     );
+    return response.data;
+  }
+
+  async getSubCommittee(committee: SubCommitteeSlug, term?: number): Promise<TermRoster<SubCommitteeMember>> {
+    const response = await this.client.get<TermRoster<SubCommitteeMember>>(endpoints.subCommittees, {
+      params: term ? { committee, term } : { committee },
+    });
     return response.data;
   }
 

@@ -263,6 +263,34 @@ export interface ConveningCommitteeMember {
   updated_at: string;
 }
 
+/** URL slug of one of the ten standing committees (backend enum App\Enums\SubCommittee). */
+export type SubCommitteeSlug =
+  | 'organising'
+  | 'education-technology-research'
+  | 'sports'
+  | 'health-treatment'
+  | 'career-employment'
+  | 'member-registration'
+  | 'tax-vat-bank-economic'
+  | 'international'
+  | 'women'
+  | 'social-welfare';
+
+export interface SubCommitteeMember {
+  id: number;
+  committee_term_id: number;
+  committee: SubCommitteeSlug;
+  name: string;
+  photo: string | null;
+  ssc_batch: number | null;
+  village: string | null;
+  designation: string | null;
+  mobile_number: string | null;
+  duties: string | null;
+  occupation: string | null;
+  sort_order: number;
+}
+
 export interface AdvisoryBodyMember {
   id: number;
   committee_term_id: number;

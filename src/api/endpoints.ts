@@ -33,6 +33,7 @@ export const endpoints = {
   memberBatchYears: `${API_BASE}/about/members/batch-years`,
   conveningCommittee: `${API_BASE}/about/convening-committee`,
   advisoryBody: `${API_BASE}/about/advisory-body`,
+  subCommittees: `${API_BASE}/sub-committees`,
   executiveCommittee: `${API_BASE}/about/executive-committee`,
   committeeTerms: `${API_BASE}/committee-terms`,
   honorBoard: `${API_BASE}/about/honor-board`,

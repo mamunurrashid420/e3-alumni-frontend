@@ -11,33 +11,48 @@ import {
 import { useAuthStore } from '@/stores/authStore'
 import logoImage from '@/assets/alumni/logo.jpg'
 
+interface MenuItem {
+  label: string
+  href: string
+}
+
+interface NavItem extends MenuItem {
+  /** Shown as a dropdown instead of a link. */
+  menu?: MenuItem[]
+}
+
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuthStore()
 
-  const navItems = [
+  const aboutMenuItems: MenuItem[] = [
+    { label: 'About Us', href: '/about' },
+    { label: 'Our History', href: '/about/history' },
+    { label: 'Mission & Vision', href: '/about/mission-vision' },
+    { label: 'Messages from the President & Secretary General', href: '/about/president' },
+    { label: 'Honor Board', href: '/about/honor-board' },
+    { label: 'Batch Representatives', href: '/about/batch-representatives' },
+    { label: 'Instructions to apply for membership', href: '/about/membership-instructions' },
+  ]
+
+  const committeesMenuItems: MenuItem[] = [
+    { label: 'Executive Members', href: '/about/executive-members' },
+    { label: 'Advisory Body', href: '/about/advisory-body' },
+    { label: 'Founding Convening Committee', href: '/about/convening-committee' },
+    { label: 'Sub-Committees', href: '/committees/sub-committees/organising' },
+  ]
+
+  const navItems: NavItem[] = [
     { label: 'Home', href: '/' },
-    { label: 'About', href: '/about', hasDropdown: true },
+    { label: 'About', href: '/about', menu: aboutMenuItems },
+    { label: 'Committees', href: '/committees', menu: committeesMenuItems },
     { label: 'Constitution', href: '/constitution' },
     { label: 'Scholarship', href: '/scholarship' },
     { label: 'News & Events', href: '/news-events' },
     { label: 'Membership', href: '/membership' },
     { label: 'Downloads', href: '/downloads' },
     { label: 'Contact Us', href: '/contact' },
-  ]
-
-  const aboutMenuItems = [
-    { label: 'About Us', href: '/about' },
-    { label: 'Our History', href: '/about/history' },
-    { label: 'Mission & Vision', href: '/about/mission-vision' },
-    { label: 'Messages from the President & Secretary General', href: '/about/president' },
-    { label: 'Executive Members', href: '/about/executive-members' },
-    { label: 'Founding Convening Committee', href: '/about/convening-committee' },
-    { label: 'Advisory Body', href: '/about/advisory-body' },
-    { label: 'Honor Board', href: '/about/honor-board' },
-    { label: 'Batch Representatives', href: '/about/batch-representatives' },
-    { label: 'Instructions to apply for membership', href: '/about/membership-instructions' },
   ]
 
   return (
@@ -119,7 +134,7 @@ export function Header() {
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
           {navItems.map((item) => {
-            if (item.hasDropdown) {
+            if (item.menu) {
               return (
                 <DropdownMenu key={item.href}>
                   <DropdownMenuTrigger asChild>
@@ -129,7 +144,7 @@ export function Header() {
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="min-w-[200px]">
-                    {aboutMenuItems.map((menuItem) => (
+                    {item.menu.map((menuItem) => (
                       <DropdownMenuItem
                         key={menuItem.href}
                         onClick={() => navigate({ to: menuItem.href })}
@@ -173,7 +188,7 @@ export function Header() {
         <div className="lg:hidden absolute top-full left-0 right-0 bg-white shadow-lg z-50 px-3 sm:px-4 py-3 sm:py-4 border-t border-gray-200">
           <nav className="flex flex-col gap-2 sm:gap-3">
             {navItems.map((item) => {
-              if (item.hasDropdown) {
+              if (item.menu) {
                 return (
                   <div key={item.href} className="flex flex-col">
                     <DropdownMenu>
@@ -189,7 +204,7 @@ export function Header() {
                         className="min-w-[200px] w-[calc(100vw-2rem)] max-w-[280px] ml-0"
                         sideOffset={4}
                       >
-                        {aboutMenuItems.map((menuItem) => (
+                        {item.menu.map((menuItem) => (
                           <DropdownMenuItem
                             key={menuItem.href}
                             onClick={() => {
