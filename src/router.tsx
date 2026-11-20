@@ -1,4 +1,4 @@
-import { createRouter, createRoute, createRootRoute, Outlet } from '@tanstack/react-router'
+import { createRouter, createRoute, createRootRoute, Outlet, redirect } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
 import { HomepageLayout } from '@/layouts/HomepageLayout'
 import { UserSpaceLayout } from '@/layouts/UserSpaceLayout'
@@ -23,6 +23,8 @@ import { ExecutiveMembers } from '@/components/ExecutiveMembers'
 import { Constitution } from '@/components/Constitution'
 import { ConveningCommittee } from '@/components/ConveningCommittee'
 import { AdvisoryBody } from '@/components/AdvisoryBody'
+import { SubCommittees } from '@/components/SubCommittees'
+import { findSubCommittee } from '@/lib/subCommittees'
 import { HonorBoard } from '@/components/HonorBoard'
 import { BatchRepresentatives } from '@/components/BatchRepresentatives'
 import { MembershipInstructions } from '@/components/MembershipInstructions'
@@ -146,6 +148,38 @@ const advisoryBodyRoute = createRoute({
     return (
       <HomepageLayout>
         <AdvisoryBody term={term} />
+      </HomepageLayout>
+    )
+  },
+})
+
+// Organising committee and sub-committees: one tab per committee
+const subCommitteesIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/committees/sub-committees',
+  beforeLoad: () => {
+    throw redirect({ to: '/committees/sub-committees/$committee', params: { committee: 'organising' }, search: { term: undefined } })
+  },
+})
+
+const subCommitteeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/committees/sub-committees/$committee',
+  validateSearch: (search: Record<string, unknown>) => ({
+    term: search?.term ? Number(search.term) || undefined : undefined,
+  }),
+  beforeLoad: ({ params }) => {
+    if (!findSubCommittee(params.committee)) {
+      throw redirect({ to: '/committees/sub-committees/$committee', params: { committee: 'organising' }, search: { term: undefined } })
+    }
+  },
+  component: function SubCommitteePage() {
+    const { committee } = subCommitteeRoute.useParams()
+    const { term } = subCommitteeRoute.useSearch()
+    const info = findSubCommittee(committee)
+    return (
+      <HomepageLayout>
+        {info && <SubCommittees committee={info.slug} term={term} />}
       </HomepageLayout>
     )
   },
@@ -507,6 +541,8 @@ const routeTree = rootRoute.addChildren([
   executiveMembersRoute,
   conveningCommitteeRoute,
   advisoryBodyRoute,
+  subCommitteesIndexRoute,
+  subCommitteeRoute,
   honorBoardRoute,
   batchRepresentativesRoute,
   membershipInstructionsRoute,

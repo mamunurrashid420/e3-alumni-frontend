@@ -3,12 +3,14 @@ import type { CommitteeTerm } from '@/types/api'
 
 interface PreviousCommitteesProps {
   terms: CommitteeTerm[]
-  basePath: '/about/executive-members' | '/about/advisory-body'
+  basePath: '/about/executive-members' | '/about/advisory-body' | '/committees/sub-committees/$committee'
+  /** Path params for a parameterised basePath. */
+  params?: { committee: string }
   shownTermId: number | null
 }
 
 /** Links to every other started term, newest first (the API returns them in that order). */
-export function PreviousCommittees({ terms, basePath, shownTermId }: PreviousCommitteesProps) {
+export function PreviousCommittees({ terms, basePath, params, shownTermId }: PreviousCommitteesProps) {
   const others = terms.filter((t) => t.id !== shownTermId)
   if (others.length === 0) {
     return null
@@ -22,6 +24,7 @@ export function PreviousCommittees({ terms, basePath, shownTermId }: PreviousCom
           <li key={term.id}>
             <Link
               to={basePath}
+              params={params}
               search={term.is_current ? { term: undefined } : { term: term.id }}
               className="inline-flex items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm text-black hover:bg-gray-50"
             >
