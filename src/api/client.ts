@@ -57,7 +57,7 @@ const AUTH_STORAGE_COOKIE = 'auth-storage';
 function eventRegistrationForm(data: EventRegistrationPayload): FormData {
   const form = new FormData();
   const text: (keyof EventRegistrationPayload)[] = [
-    'name', 'father_name', 'gender', 'phone', 'address', 'ssc_jsc', 'occupation',
+    'name', 'father_name', 'gender', 'phone', 'address', 'email', 'ssc_jsc', 'occupation', 'workplace',
     'team_name', 'guest_details', 'notes',
   ];
   for (const key of text) {

@@ -479,8 +479,10 @@ export interface EventRegistrationPayload {
   gender?: 'MALE' | 'FEMALE' | 'OTHER' | '';
   phone?: string;
   address?: string;
+  email?: string;
   ssc_jsc?: string;
   occupation?: string;
+  workplace?: string;
   team_name?: string;
   team_member_count?: number | null;
   guest_details?: string;

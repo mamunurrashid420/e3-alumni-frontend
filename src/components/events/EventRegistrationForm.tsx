@@ -57,9 +57,11 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
   const [gender, setGender] = useState<'' | 'MALE' | 'FEMALE' | 'OTHER'>('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
+  const [email, setEmail] = useState('')
   const [batchExam, setBatchExam] = useState<BatchExam>('SSC')
   const [batchYear, setBatchYear] = useState('')
   const [occupation, setOccupation] = useState('')
+  const [workplace, setWorkplace] = useState('')
   const [teamName, setTeamName] = useState('')
   const [teamMemberCount, setTeamMemberCount] = useState('')
   const [guestDetails, setGuestDetails] = useState('')
@@ -77,10 +79,12 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
     const profile = user.profile
     setName(user.name ?? '')
     setPhone(user.phone ?? '')
-    setAddress(profile.present_address ?? '')
+    setAddress(profile.permanent_address ?? '')
+    setEmail(user.email ?? '')
     setFatherName(profile.father_name ?? '')
     setGender(profile.gender === 'MALE' || profile.gender === 'FEMALE' || profile.gender === 'OTHER' ? profile.gender : '')
-    setOccupation([profile.profession, profile.designation, profile.institute_name].filter(Boolean).join(', '))
+    setOccupation([profile.profession, profile.designation].filter(Boolean).join(', '))
+    setWorkplace(profile.institute_name ?? '')
     const batch = batchFromProfile(profile)
     if (batch) {
       setBatchExam(batch.exam)
@@ -113,8 +117,10 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
       gender,
       phone,
       address,
+      email,
       ssc_jsc: !isCompetition && batchYear !== '' ? formatBatch(batchExam, Number(batchYear)) : undefined,
       occupation: isCompetition ? undefined : occupation,
+      workplace: isCompetition ? undefined : workplace,
       team_name: isCompetition ? teamName : undefined,
       team_member_count: isCompetition && teamMemberCount !== '' ? Number(teamMemberCount) : null,
       guest_details: guestDetails,
@@ -177,6 +183,10 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
         <label htmlFor={id('phone')} className={labelClass}>Mobile number{guestRequired && <Required />}</label>
         <Input id={id('phone')} value={phone} onChange={(e) => setPhone(e.target.value)} required={guestRequired} placeholder="Mobile number" className="w-full" />
       </div>
+      <div>
+        <label htmlFor={id('email')} className={labelClass}>Email</label>
+        <Input id={id('email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (optional)" className="w-full" />
+      </div>
       {isCompetition ? (
         <>
           <div>
@@ -213,8 +223,8 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
         </div>
       )}
       <div>
-        <label htmlFor={id('address')} className={labelClass}>Address{guestRequired && <Required />}</label>
-        <textarea id={id('address')} rows={2} value={address} onChange={(e) => setAddress(e.target.value)} required={guestRequired} placeholder="Address" className={`${fieldClass} min-h-[60px]`} />
+        <label htmlFor={id('address')} className={labelClass}>Permanent address{guestRequired && <Required />}</label>
+        <textarea id={id('address')} rows={2} value={address} onChange={(e) => setAddress(e.target.value)} required={guestRequired} placeholder="Permanent address" className={`${fieldClass} min-h-[60px]`} />
       </div>
       {isCompetition ? (
         <div>
@@ -222,10 +232,16 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
           <Input id={id('team_member_count')} type="number" min={1} max={500} value={teamMemberCount} onChange={(e) => setTeamMemberCount(e.target.value)} className="max-w-[120px]" />
         </div>
       ) : (
-        <div>
-          <label htmlFor={id('occupation')} className={labelClass}>Occupation with institute name</label>
-          <Input id={id('occupation')} value={occupation} onChange={(e) => setOccupation(e.target.value)} className="w-full" />
-        </div>
+        <>
+          <div>
+            <label htmlFor={id('occupation')} className={labelClass}>Occupation</label>
+            <Input id={id('occupation')} value={occupation} onChange={(e) => setOccupation(e.target.value)} className="w-full" />
+          </div>
+          <div>
+            <label htmlFor={id('workplace')} className={labelClass}>Institute / Workplace</label>
+            <Input id={id('workplace')} value={workplace} onChange={(e) => setWorkplace(e.target.value)} placeholder="Institute / workplace (optional)" className="w-full" />
+          </div>
+        </>
       )}
 
       <fieldset className="space-y-2">
