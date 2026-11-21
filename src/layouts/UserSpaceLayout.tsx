@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigation } from '@/components/Navigation'
 import { DashboardHeader } from '@/components/DashboardHeader'
 
@@ -13,12 +13,14 @@ export function UserSpaceLayout({
   title = 'Dashboard',
   subtitle = 'User Information And Details',
 }: UserSpaceLayoutProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Navigation />
-      <div className="flex-1 pl-14 lg:pl-0 lg:ml-64 flex flex-col min-w-0">
-        <DashboardHeader title={title} subtitle={subtitle} />
-        <main className="flex-1 p-2 md:p-4 lg:p-6 overflow-auto">
+    <div className="brand-theme min-h-screen bg-background text-foreground">
+      <Navigation open={menuOpen} onOpenChange={setMenuOpen} />
+      <div className="lg:pl-64 flex min-h-screen flex-col min-w-0">
+        <DashboardHeader title={title} subtitle={subtitle} onMenuClick={() => setMenuOpen(true)} />
+        <main className="flex-1 w-full max-w-[1500px] mx-auto p-4 md:p-6 lg:p-8">
           {children}
         </main>
       </div>

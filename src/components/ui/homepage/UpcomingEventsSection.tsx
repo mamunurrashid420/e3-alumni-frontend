@@ -122,9 +122,9 @@ export function UpcomingEventsSection({ events, loading }: UpcomingEventsSection
       {/* Guest registration modal (homepage) */}
       {guestModalEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold text-black mb-1">Event registration</h3>
-            <p className="text-sm text-black-600 mb-4 font-medium">{guestModalEvent.title}</p>
+          <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-[#111827] mb-1">Event registration</h3>
+            <p className="text-sm text-[#5B6475] mb-5 font-medium">{guestModalEvent.title}</p>
             <EventRegistrationForm
               key={guestModalEvent.id}
               event={guestModalEvent}

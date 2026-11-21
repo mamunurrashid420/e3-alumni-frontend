@@ -407,7 +407,8 @@ const dashboardEventDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/dashboard/events/$id',
   validateSearch: (search: Record<string, unknown>) => ({
-    register: typeof search?.register === 'string' ? search.register : undefined,
+    // '?register=1' parses as the number 1, so keep numbers too.
+    register: typeof search?.register === 'string' || typeof search?.register === 'number' ? String(search.register) : undefined,
   }),
   component: () => (
     <ProtectedRoute>
@@ -489,7 +490,8 @@ const eventDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/events/$id',
   validateSearch: (search: Record<string, unknown>) => ({
-    register: typeof search?.register === 'string' ? search.register : undefined,
+    // '?register=1' parses as the number 1, so keep numbers too.
+    register: typeof search?.register === 'string' || typeof search?.register === 'number' ? String(search.register) : undefined,
   }),
   component: () => (
     <HomepageLayout>

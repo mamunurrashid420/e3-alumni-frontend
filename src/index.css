@@ -102,6 +102,28 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/*
+ * Brand colours for the member area and the event registration form (wherever it appears).
+ * Scoped to a class so the public site's own buttons keep their look.
+ */
+.brand-theme {
+  --background: #f4f6fa;
+  --foreground: #111827;
+  --card-foreground: #111827;
+  --popover-foreground: #111827;
+  --primary: #3b60c9;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2fc;
+  --secondary-foreground: #1e3a8a;
+  --muted: #f1f4f9;
+  --muted-foreground: #5b6475;
+  --accent: #eef2fc;
+  --accent-foreground: #2348b2;
+  --border: #e2e7ef;
+  --input: #d5dce7;
+  --ring: #3b60c9;
+}
+
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);

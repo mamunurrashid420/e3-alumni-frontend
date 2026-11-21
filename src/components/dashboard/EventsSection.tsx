@@ -27,75 +27,78 @@ export function EventsSection() {
   }, [])
 
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-black">Events</h3>
-        <Calendar className="w-5 h-5 text-black/70" />
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-[#111827]">Upcoming events</h3>
+        <Link to="/dashboard/events" className="text-sm font-medium text-primary hover:underline">
+          View all
+        </Link>
       </div>
 
       {loading ? (
-        <p className="text-sm text-black-600">Loading...</p>
+        <div className="space-y-3">
+          {[0, 1].map((n) => (
+            <div key={n} className="h-20 animate-pulse rounded-xl bg-muted" />
+          ))}
+        </div>
       ) : events.length === 0 ? (
-        <p className="text-sm text-black-600">No upcoming events.</p>
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <Calendar className="h-8 w-8 text-[#C5CEDC]" />
+          <p className="text-sm text-muted-foreground">No upcoming events.</p>
+        </div>
       ) : (
-        <div className="space-y-4">
+        <ul className="space-y-3">
           {events.slice(0, 4).map((event) => {
             const eventDate = formatEventDate(event.event_at)
             return (
-              <div
+              <li
                 key={event.id}
                 className={cn(
-                  'border rounded-lg p-4 transition-colors flex flex-col sm:flex-row sm:items-center gap-3',
-                  'border-gray-200 hover:border-gray-300'
+                  'flex items-center gap-3 rounded-xl border p-3 transition-colors',
+                  event.is_registered ? 'border-[#BBF7D0] bg-[#F0FDF4]' : 'border-border hover:border-[#C9D6F5] hover:bg-accent/40'
                 )}
               >
                 <Link
                   to="/dashboard/events/$id"
                   params={{ id: String(event.id) }}
-                  search={{}}
-                  className="flex-1 flex gap-4 min-w-0 no-underline text-inherit"
+                  search={{ register: undefined }}
+                  className="flex min-w-0 flex-1 items-center gap-3 no-underline"
                 >
-                  <div className="shrink-0 text-center">
-                    <div className="text-2xl font-bold text-black">{eventDate.date}</div>
-                    <div className="text-xs text-black/70 uppercase">{eventDate.month}</div>
+                  <div className="w-12 shrink-0 rounded-lg bg-[#021E40] py-1.5 text-center text-white">
+                    <div className="text-lg font-bold leading-none">{eventDate.date}</div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase text-[#93A9CF]">{eventDate.month}</div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-black mb-1 truncate">{event.title}</h4>
-                    <div className="flex items-center gap-2 text-xs text-black/70 mb-1">
-                      <Clock className="w-3 h-3 shrink-0" />
-                      <span>{eventDate.time}</span>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="truncate text-sm font-semibold text-[#111827]">{event.title}</h4>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3 shrink-0" />
+                      <span className="shrink-0">{eventDate.time}</span>
+                      {event.location && (
+                        <>
+                          <MapPin className="ml-1 h-3 w-3 shrink-0" />
+                          <span className="truncate">{event.location}</span>
+                        </>
+                      )}
                     </div>
-                    {event.location && (
-                      <div className="flex items-center gap-2 text-xs text-black/70">
-                        <MapPin className="w-3 h-3 shrink-0" />
-                        <span className="truncate">{event.location}</span>
-                      </div>
-                    )}
-                    {event.registration_count !== undefined && (
-                      <p className="text-xs text-black-500 mt-1">{event.registration_count} registered</p>
-                    )}
                   </div>
                 </Link>
-                <Link
-                  to="/dashboard/events/$id"
-                  params={{ id: String(event.id) }}
-                  search={{ register: '1' }}
-                  className="shrink-0 text-sm font-medium text-primary-custom hover:underline"
-                >
-                  Register
-                </Link>
-              </div>
+                {event.is_registered ? (
+                  <span className="shrink-0 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#166534]">Registered</span>
+                ) : (
+                  <Link
+                    to="/dashboard/events/$id"
+                    params={{ id: String(event.id) }}
+                    search={{ register: '1' }}
+                    className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    Register
+                  </Link>
+                )}
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
-
-      <Link
-        to="/dashboard/events"
-        className="block text-center text-sm text-primary-custom hover:underline font-medium mt-6"
-      >
-        View All
-      </Link>
     </div>
   )
 }

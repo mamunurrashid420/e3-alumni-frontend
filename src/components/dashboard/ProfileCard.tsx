@@ -72,19 +72,22 @@ export function ProfileCard() {
     }
   }
 
+  const expiresAt = user?.membership_expires_at ? new Date(user.membership_expires_at) : null
+  const isExpired = expiresAt !== null && expiresAt < new Date()
+
   return (
-    <div className="bg-white rounded-lg p-4 md:p-6 shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h3 className="text-base md:text-lg font-semibold text-black">Profile</h3>
+    <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="relative h-20 bg-gradient-to-r from-[#021E40] to-[#3B60C9]">
         <Link
           to="/profile"
-          className="text-black/70 hover:text-[#3B60C9] transition-colors"
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-medium text-white ring-1 ring-white/25 transition-colors hover:bg-white/25"
         >
-          <Edit className="w-4 h-4 md:w-5 md:h-5" />
+          <Edit className="h-3.5 w-3.5" />
+          Edit profile
         </Link>
       </div>
 
-      <div className="text-center">
+      <div className="px-5 pb-5 text-center">
         <input
           ref={fileInputRef}
           type="file"
@@ -97,34 +100,48 @@ export function ProfileCard() {
           type="button"
           onClick={handlePhotoClick}
           disabled={isUploading}
-          className="relative w-20 h-20 md:w-24 md:h-24 rounded-full bg-gray-200 mx-auto mb-3 md:mb-4 flex items-center justify-center overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#3B60C9] focus:ring-offset-2 disabled:opacity-60"
+          title="Change photo"
+          className="group relative mx-auto -mt-12 mb-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[#E2E7EF] ring-4 ring-white focus:outline-none focus-visible:ring-[#3B60C9] disabled:opacity-60"
         >
           {photoUrl ? (
-            <AuthenticatedImage
-              src={photoUrl}
-              alt={userName}
-              className="w-full h-full object-cover"
-            />
+            <AuthenticatedImage src={photoUrl} alt={userName} className="h-full w-full object-cover" />
           ) : (
-            <span className="text-xl md:text-2xl font-bold text-black/70">{initials}</span>
+            <span className="text-2xl font-bold text-[#5B6475]">{initials}</span>
           )}
-          <span className="pointer-events-none absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-            {isUploading ? (
-              <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-white animate-spin" />
-            ) : (
-              <Camera className="w-6 h-6 md:w-8 md:h-8 text-white" />
-            )}
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+            {isUploading ? <Loader2 className="h-7 w-7 animate-spin text-white" /> : <Camera className="h-7 w-7 text-white" />}
           </span>
         </button>
-        <h4 className="text-base md:text-lg font-bold text-black mb-1">{userName}</h4>
-        <p className="text-xs md:text-sm text-black/70 mb-1">Member ID: {memberId}</p>
-        <p className="text-xs md:text-sm text-black/70 mb-1">
-          Membership expires: {membershipExpiresLabel}
-        </p>
-        <div className="text-xs md:text-sm text-black/60">
-          <p>{primaryMemberType}</p>
-          {currentPosts.length > 0 && <p className="mt-1">{currentPosts.join(', ')}</p>}
-        </div>
+        <h4 className="text-lg font-bold text-[#111827]">{userName}</h4>
+        {currentPosts.length > 0 && <p className="mt-0.5 text-sm text-muted-foreground">{currentPosts.join(', ')}</p>}
+
+        <dl className="mt-4 divide-y divide-border rounded-xl bg-muted text-left text-sm">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <dt className="text-muted-foreground">Member ID</dt>
+            <dd className="font-mono font-semibold text-[#111827]">{memberId}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <dt className="text-muted-foreground">Membership</dt>
+            <dd className="font-semibold capitalize text-[#111827]">{primaryMemberType.toLowerCase()}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <dt className="text-muted-foreground">Expires</dt>
+            <dd className="flex items-center gap-2 font-semibold text-[#111827]">
+              {membershipExpiresLabel}
+              {expiresAt && (
+                <span
+                  className={
+                    isExpired
+                      ? 'rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-[#B91C1C]'
+                      : 'rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#166534]'
+                  }
+                >
+                  {isExpired ? 'Expired' : 'Active'}
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   )

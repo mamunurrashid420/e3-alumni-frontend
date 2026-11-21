@@ -1,71 +1,61 @@
-import { Image, Phone, Calendar, Bell } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRight, Megaphone } from 'lucide-react'
+import { apiClient } from '@/api/client'
+import type { NoticeItem } from '@/types/api'
 
-interface Notification {
-  id: string
-  icon: React.ComponentType<{ className?: string }>
-  message: string
-  time: string
-}
-
-const notifications: Notification[] = [
-  {
-    id: '1',
-    icon: Image,
-    message: 'Your photo has been updated successfully',
-    time: '1 day ago',
-  },
-  {
-    id: '2',
-    icon: Phone,
-    message: 'Your Contact number has been updated successfully.',
-    time: '1 day ago',
-  },
-  {
-    id: '3',
-    icon: Calendar,
-    message: 'Congratulation! Your registration has been successfully completed.',
-    time: '1 day ago',
-  },
-  {
-    id: '4',
-    icon: Calendar,
-    message: 'You have a new upcoming event on 20th March Friday, 2026',
-    time: '1 day ago',
-  },
-]
-
+/** The association's latest notices (the same ones as the public notice ticker). */
 export function NotificationsSection() {
+  const [notices, setNotices] = useState<NoticeItem[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    apiClient
+      .getNotices()
+      .then((res) => setNotices(res.data))
+      .catch(() => setNotices([]))
+      .finally(() => setLoading(false))
+  }, [])
+
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-      <div className="flex items-center gap-2 mb-6">
-        <Bell className="w-5 h-5 text-black" />
-        <h3 className="text-lg font-semibold text-black">
-          Notification & Notices
-        </h3>
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm md:p-6">
+      <div className="mb-4 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary">
+          <Megaphone className="h-4 w-4" />
+        </span>
+        <h3 className="text-lg font-semibold text-[#111827]">Latest notices</h3>
       </div>
 
-      <div className="space-y-4">
-        {notifications.map((notification) => {
-          const Icon = notification.icon
-          return (
-            <div
-              key={notification.id}
-              className="flex items-start gap-4 p-4 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <div className="flex-shrink-0 relative">
-                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-black/70" />
-                </div>
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-black mb-1">{notification.message}</p>
-                <p className="text-xs text-black/60">{notification.time}</p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      {loading ? (
+        <div className="space-y-2">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="h-12 animate-pulse rounded-lg bg-muted" />
+          ))}
+        </div>
+      ) : notices.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">No notices right now.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {notices.slice(0, 5).map((notice) => (
+            <li key={notice.id}>
+              <Link
+                to="/notice/$id"
+                params={{ id: String(notice.id) }}
+                className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted"
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-[#111827] group-hover:text-primary">{notice.title}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(notice.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Calendar, Clock, MapPin } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useParams, useNavigate, useSearch } from '@tanstack/react-router'
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Users } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import type { Event as EventType } from '@/types/api'
 import { Button } from '@/components/ui/button'
@@ -9,14 +9,12 @@ import { useAuthStore } from '@/stores/authStore'
 import { PhotoViewer } from '@/components/PhotoViewer'
 import { EventRegistrationForm } from '@/components/events/EventRegistrationForm'
 
-
-function formatDateTime(iso: string) {
+/** "Sat, 20 Feb 2027" and "4:00 PM" */
+function formatWhen(iso: string) {
   const d = new Date(iso)
   return {
-    date: d.getDate().toString(),
-    month: d.toLocaleString('en-US', { month: 'short' }),
+    date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
     time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
-    full: d.toLocaleString(),
   }
 }
 
@@ -28,12 +26,13 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
   const params = useParams({ strict: false })
   const id = params?.id
   const navigate = useNavigate()
-  const { pathname, search } = useRouterState({ select: (s) => s.location })
+  const search = useSearch({ strict: false }) as { register?: string }
+  const wantsRegister = search?.register === '1'
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [event, setEvent] = useState<EventType | null>(null)
   const [loading, setLoading] = useState(true)
   const [registering, setRegistering] = useState(false)
-  const [showRegistrationForm, setShowRegistrationForm] = useState(false)
+  const [showRegistrationForm, setShowRegistrationForm] = useState(wantsRegister)
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false)
   const [photoViewerSrc, setPhotoViewerSrc] = useState<string | null>(null)
   const [photoViewerAlt, setPhotoViewerAlt] = useState('')
@@ -54,19 +53,15 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
       .finally(() => setLoading(false))
   }, [id])
 
-  // Redirect logged-in users from public event page with ?register=1 to dashboard
+  // Logged-in users who open the public page with ?register=1 register from the dashboard.
   useEffect(() => {
-    if (dashboardContext || !isAuthenticated || !id) return
-    if (pathname === `/events/${id}` && (search as { register?: string })?.register === '1') {
-      navigate({ to: '/dashboard/events/$id', params: { id }, search: { register: '1' } })
-    }
-  }, [dashboardContext, isAuthenticated, id, pathname, search, navigate])
+    if (dashboardContext || !isAuthenticated || !id || !wantsRegister) return
+    navigate({ to: '/dashboard/events/$id', params: { id }, search: { register: '1' } })
+  }, [dashboardContext, isAuthenticated, id, wantsRegister, navigate])
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('register=1')) {
-      setShowRegistrationForm(true)
-    }
-  }, [])
+    if (wantsRegister) setShowRegistrationForm(true)
+  }, [wantsRegister])
 
   const handleRegistered = async () => {
     if (!event) return
@@ -93,135 +88,145 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center text-black-600">
-        Loading...
+      <div className="brand-theme mx-auto max-w-5xl px-4 py-8">
+        <div className="animate-pulse space-y-4">
+          <div className="h-4 w-28 rounded bg-[#E2E7EF]" />
+          <div className="h-56 rounded-2xl bg-[#E2E7EF]" />
+          <div className="h-6 w-2/3 rounded bg-[#E2E7EF]" />
+        </div>
       </div>
     )
   }
 
   if (!event) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <p className="text-black-600 mb-4">Event not found.</p>
-        <Link to={eventsBasePath} className="text-primary-custom hover:underline">
+      <div className="brand-theme container mx-auto px-4 py-16 text-center">
+        <p className="mb-4 text-[#5B6475]">Event not found.</p>
+        <Link to={eventsBasePath} className="font-medium text-primary hover:underline">
           Back to events
         </Link>
       </div>
     )
   }
 
-  const eventDateTime = formatDateTime(event.event_at)
+  const when = formatWhen(event.event_at)
+  const closes = formatWhen(event.registration_closes_at)
   const isOpen = event.status === 'open'
   const isClosed = event.status === 'closed'
+  const registrationStillOpen = isOpen && new Date(event.registration_closes_at) > new Date()
+  const formMode = isAuthenticated ? 'member' : 'guest'
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to={eventsBasePath} search={{}} className="text-primary-custom hover:underline text-sm mb-6 inline-block">
+    <div className={`brand-theme mx-auto max-w-5xl text-foreground ${dashboardContext ? '' : 'px-4 py-8'}`}>
+      <Link
+        to={eventsBasePath}
+        search={{}}
+        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+      >
+        <ArrowLeft className="h-4 w-4" />
         Back to events
       </Link>
 
-      {event.cover_photo && (
-        <button
-          type="button"
-          onClick={() => {
-            setPhotoViewerSrc(event.cover_photo ?? null)
-            setPhotoViewerAlt(event.title)
-            setPhotoViewerOpen(true)
-          }}
-          className="block w-full rounded-lg overflow-hidden text-left mb-6"
-        >
-          <img
-            src={event.cover_photo}
-            alt={event.title}
-            className="w-full h-64 object-cover rounded-lg cursor-pointer hover:opacity-95"
-          />
-        </button>
-      )}
-      <PhotoViewer
-        open={photoViewerOpen}
-        onClose={() => setPhotoViewerOpen(false)}
-        src={photoViewerSrc}
-        alt={photoViewerAlt}
-      />
-
-      <h1 className="text-2xl font-semibold text-black mb-4">{event.title}</h1>
-
-      <div className="flex flex-wrap gap-4 text-sm text-black-600 mb-4">
-        <span className="flex items-center gap-2">
-          <Calendar className="w-4 h-4" />
-          {eventDateTime.date} {eventDateTime.month}, {eventDateTime.time}
-        </span>
-        {isOpen && new Date(event.registration_closes_at) > new Date() && (
-          <span className="flex items-center gap-2 text-primary-custom font-medium">
-            <Clock className="w-4 h-4" />
-            Register by {new Date(event.registration_closes_at).toLocaleString()}
-          </span>
+      <article className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        {event.cover_photo && (
+          <button
+            type="button"
+            onClick={() => {
+              setPhotoViewerSrc(event.cover_photo ?? null)
+              setPhotoViewerAlt(event.title)
+              setPhotoViewerOpen(true)
+            }}
+            className="block w-full text-left"
+            aria-label="View full size photo"
+          >
+            <img src={event.cover_photo} alt={event.title} className="h-56 w-full cursor-zoom-in object-cover md:h-72" />
+          </button>
         )}
-        {event.location && (
-          <span className="flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            {event.location}
-          </span>
-        )}
-      </div>
 
-      {event.description && (
-        <div className="prose prose-sm text-black-700 mb-6 whitespace-pre-wrap">
-          {event.description}
+        <div className="p-5 md:p-8">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">{event.kind_label}</span>
+            <span
+              className={
+                isOpen
+                  ? 'rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#166534]'
+                  : 'rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground'
+              }
+            >
+              {isOpen ? 'Registration open' : 'Closed'}
+            </span>
+          </div>
+          <h1 className="text-2xl font-bold leading-tight md:text-3xl">{event.title}</h1>
+
+          <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Fact icon={CalendarDays} label="Date">{when.date}</Fact>
+            <Fact icon={Clock} label="Time">{when.time}</Fact>
+            {event.location && <Fact icon={MapPin} label="Venue">{event.location}</Fact>}
+            {event.registration_count !== undefined && (
+              <Fact icon={Users} label="Registered">{event.registration_count}</Fact>
+            )}
+          </dl>
+
+          {event.description && (
+            <p className="mt-6 whitespace-pre-wrap text-[15px] leading-relaxed text-[#374151]">{event.description}</p>
+          )}
         </div>
-      )}
+      </article>
+
+      <PhotoViewer open={photoViewerOpen} onClose={() => setPhotoViewerOpen(false)} src={photoViewerSrc} alt={photoViewerAlt} />
 
       {isOpen && (
-        <div className="mb-6">
-          {isAuthenticated ? (
-            event.is_registered ? (
-              <Button
-                variant="outline"
-                onClick={handleUnregister}
-                disabled={registering}
-              >
+        <section className="mt-6">
+          {isAuthenticated && event.is_registered ? (
+            <div className="flex flex-col gap-4 rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-5 sm:flex-row sm:items-center md:p-6">
+              <CheckCircle2 className="h-8 w-8 shrink-0 text-[#16A34A]" />
+              <div className="flex-1">
+                <p className="font-semibold text-[#14532D]">You're registered for this event</p>
+                <p className="text-sm text-[#166534]">See you on {when.date}.</p>
+              </div>
+              <Button variant="outline" onClick={handleUnregister} disabled={registering}>
                 {registering ? 'Please wait...' : 'Unregister'}
               </Button>
-            ) : showRegistrationForm ? (
-              <div className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 max-w-lg">
-                <h3 className="font-semibold text-black mb-3">Event registration</h3>
+            </div>
+          ) : showRegistrationForm ? (
+            <div className="rounded-2xl border border-border bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 md:px-8">
+                <h2 className="text-lg font-semibold">Register for this event</h2>
+                {registrationStillOpen && (
+                  <span className="text-sm text-muted-foreground">
+                    Closes {closes.date}, {closes.time}
+                  </span>
+                )}
+              </div>
+              <div className="p-5 md:p-8">
                 <EventRegistrationForm
                   event={event}
-                  mode="member"
+                  mode={formMode}
                   onRegistered={handleRegistered}
                   onCancel={() => setShowRegistrationForm(false)}
                 />
               </div>
-            ) : (
-              <Button onClick={() => setShowRegistrationForm(true)}>
-                Register for this event
-              </Button>
-            )
-          ) : showRegistrationForm ? (
-            <div className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 max-w-lg">
-              <h3 className="font-semibold text-black mb-3">Event registration</h3>
-              <EventRegistrationForm
-                event={event}
-                mode="guest"
-                onRegistered={handleRegistered}
-                onCancel={() => setShowRegistrationForm(false)}
-              />
             </div>
           ) : (
-            <Button onClick={() => setShowRegistrationForm(true)}>Register for this event</Button>
+            <div className="flex flex-col gap-4 rounded-2xl bg-[#021E40] p-5 text-white sm:flex-row sm:items-center md:p-6">
+              <div className="flex-1">
+                <p className="text-lg font-semibold">Join this event</p>
+                <p className="text-sm text-[#C9D6EA]">
+                  {registrationStillOpen ? `Registration closes ${closes.date}, ${closes.time}.` : 'Registration is open.'}
+                </p>
+              </div>
+              <Button onClick={() => setShowRegistrationForm(true)} className="h-11 bg-white px-6 text-[#021E40] hover:bg-[#E8EEFB]">
+                Register now
+              </Button>
+            </div>
           )}
-          {event.registration_count !== undefined && (
-            <p className="text-sm text-black-500 mt-2">
-              {event.registration_count} registered
-            </p>
-          )}
-        </div>
+        </section>
       )}
 
       {isClosed && event.photos && event.photos.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-lg font-semibold text-black mb-4">Event gallery</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <section className="mt-8">
+          <h2 className="mb-4 text-lg font-semibold">Event gallery</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             {event.photos.map((photo) => (
               <button
                 key={photo.id}
@@ -231,18 +236,26 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
                   setPhotoViewerAlt('')
                   setPhotoViewerOpen(true)
                 }}
-                className="w-full rounded-lg overflow-hidden text-left"
+                className="w-full overflow-hidden rounded-xl text-left"
               >
-                <img
-                  src={photo.url}
-                  alt=""
-                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-95"
-                />
+                <img src={photo.url} alt="" className="h-48 w-full cursor-zoom-in object-cover transition-transform hover:scale-[1.02]" />
               </button>
             ))}
           </div>
-        </div>
+        </section>
       )}
+    </div>
+  )
+}
+
+function Fact({ icon: Icon, label, children }: { icon: typeof CalendarDays; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-xl bg-muted px-3 py-3 sm:gap-3 sm:px-4">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      <div className="min-w-0">
+        <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+        <dd className="text-sm font-semibold">{children}</dd>
+      </div>
     </div>
   )
 }

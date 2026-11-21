@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import { CalendarDays, CreditCard } from 'lucide-react'
 import { useAuthStore } from '@/stores/authStore'
 
 export function WelcomeBanner() {
@@ -5,28 +7,36 @@ export function WelcomeBanner() {
   const userName = user?.name || 'Member'
 
   return (
-    <div className="bg-[#3B60C9] rounded-lg p-4 md:p-6 lg:p-8 text-white relative overflow-hidden mb-4 md:mb-6">
-      {/* Decorative background elements */}
-      <div className="absolute inset-0 opacity-10 hidden md:block">
-        <div className="absolute top-4 right-20 w-32 h-32 rounded-full bg-white" />
-        <div className="absolute bottom-8 right-40 w-24 h-24 rounded-full bg-white" />
-        <div className="absolute top-12 left-32 w-16 h-16 rounded-full bg-white" />
-      </div>
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#021E40] via-[#103499] to-[#3B60C9] p-6 text-white shadow-sm md:p-8">
+      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-white/5" />
 
-      <div className="relative z-10">
-        <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4">Hello, {userName}!</h2>
-        <p className="text-white/90 text-sm md:text-base lg:text-lg leading-relaxed max-w-3xl">
-          Welcome to your dashboard. You can update your information here. You
-          can also check your notification and explore related events from this
-          page. We allow you to download your{' '}
-          <a
-            href="#"
-            className="underline font-semibold hover:text-white/80 transition-colors"
-          >
-            Membership Certificate
-          </a>{' '}
-          here.
+      <div className="relative">
+        <p className="text-sm font-medium text-[#C9D6EA]">Welcome back</p>
+        <h2 className="mt-1 text-2xl font-bold md:text-3xl">Hello, {userName}!</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 md:text-base">
+          Keep your information up to date, register for upcoming events and download your{' '}
+          <Link to="/certificate" className="font-semibold text-white underline underline-offset-2 hover:text-white/80">
+            membership certificate
+          </Link>{' '}
+          from here.
         </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link
+            to="/dashboard/events"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#021E40] transition-colors hover:bg-[#E8EEFB]"
+          >
+            <CalendarDays className="h-4 w-4" />
+            Upcoming events
+          </Link>
+          <Link
+            to="/make-payment"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/20"
+          >
+            <CreditCard className="h-4 w-4" />
+            Make a payment
+          </Link>
+        </div>
       </div>
     </div>
   )

@@ -1,9 +1,10 @@
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Download, ArrowRight } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 interface InfoCardProps {
   icon: ReactNode
+  /** Tailwind classes for the icon's round background, e.g. `bg-amber-50 text-amber-600`. */
+  iconClassName?: string
   title: string
   description: string
   actionIcon?: 'download' | 'arrow'
@@ -11,8 +12,10 @@ interface InfoCardProps {
   isLoading?: boolean
 }
 
+/** A dashboard shortcut: the whole card is the button. */
 export function InfoCard({
   icon,
+  iconClassName = 'bg-accent text-primary',
   title,
   description,
   actionIcon = 'arrow',
@@ -22,28 +25,24 @@ export function InfoCard({
   const ActionIcon = actionIcon === 'download' ? Download : ArrowRight
 
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 flex items-start gap-4 hover:shadow-md transition-shadow">
-      <div className="flex-shrink-0">{icon}</div>
-      <div className="flex-1">
-        <h3 className="text-lg font-semibold text-black mb-2">{title}</h3>
-        <p className="text-sm text-black/70 leading-relaxed">{description}</p>
-      </div>
-      <button
-        onClick={onAction}
-        disabled={isLoading}
-        className={cn(
-          'flex-shrink-0 p-2 rounded-full transition-colors',
-          actionIcon === 'download'
-            ? 'text-black hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed'
-            : 'bg-[#3B60C9] text-white hover:bg-[#2348B2] disabled:opacity-50 disabled:cursor-not-allowed'
-        )}
-      >
+    <button
+      type="button"
+      onClick={onAction}
+      disabled={isLoading}
+      className="group flex w-full items-start gap-4 rounded-2xl border border-border bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#C9D6F5] hover:shadow-md disabled:cursor-wait disabled:opacity-70"
+    >
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}>{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-[#111827]">{title}</span>
+        <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{description}</span>
+      </span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-white">
         {isLoading ? (
-          <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
-          <ActionIcon className="w-5 h-5" />
+          <ActionIcon className="h-4 w-4" />
         )}
-      </button>
-    </div>
+      </span>
+    </button>
   )
 }
