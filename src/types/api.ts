@@ -73,6 +73,8 @@ export interface MembershipApplication {
   permanent_address: string | null;
   email: string;
   mobile_number: string | null;
+  lives_abroad?: boolean;
+  foreign_phone?: string | null;
   profession: string | null;
   designation: string | null;
   institute_name: string | null;
@@ -119,6 +121,9 @@ export interface User {
   name: string;
   email: string | null;
   phone: string | null;
+  /** Lives abroad: contacted by email only, never by SMS. */
+  lives_abroad?: boolean;
+  foreign_phone?: string | null;
   role: 'super_admin' | 'member';
   primary_member_type: MembershipType | null;
   secondary_member_type_id: number | null;

@@ -33,6 +33,8 @@ export function Profile() {
     permanentAddress: '',
     email: '',
     phone: '',
+    livesAbroad: false,
+    foreignPhone: '',
     profession: '',
     instituteName: '',
     designation: '',
@@ -71,6 +73,8 @@ export function Profile() {
           permanentAddress: profile?.permanent_address || '',
           email: user.email || '',
           phone: user.phone || '',
+          livesAbroad: user.lives_abroad ?? false,
+          foreignPhone: user.foreign_phone || '',
           profession: profile?.profession || '',
           instituteName: profile?.institute_name || '',
           designation: profile?.designation || '',
@@ -98,7 +102,7 @@ export function Profile() {
     loadProfileData()
   }, [])
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -143,12 +147,18 @@ export function Profile() {
       toast.error('Phone number is required')
       return
     }
+    if (formData.livesAbroad && !formData.email.trim()) {
+      toast.error('Email is required if you live abroad: we contact you by email only')
+      return
+    }
     try {
       setIsSaving(true)
       await apiClient.updateProfile({
         name,
         email: formData.email?.trim() || null,
         phone,
+        lives_abroad: formData.livesAbroad,
+        foreign_phone: formData.livesAbroad ? formData.foreignPhone.trim() || null : null,
       })
       const profilePayload = {
         name_bangla: formData.nameInBengali?.trim() || null,
@@ -192,6 +202,8 @@ export function Profile() {
         permanentAddress: profile?.permanent_address || '',
         email: user.email || '',
         phone: user.phone || '',
+        livesAbroad: user.lives_abroad ?? false,
+        foreignPhone: user.foreign_phone || '',
         profession: profile?.profession || '',
         instituteName: profile?.institute_name || '',
         designation: profile?.designation || '',
@@ -206,6 +218,7 @@ export function Profile() {
       const message =
         error?.errors?.phone?.[0] ??
         error?.errors?.email?.[0] ??
+        error?.errors?.foreign_phone?.[0] ??
         error?.errors?.name?.[0] ??
         error?.message
       toast.error(message ?? 'Failed to update profile')
@@ -577,6 +590,48 @@ export function Profile() {
                 <p className="text-sm text-black">{formData.phone || '—'}</p>
               )}
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-black/70 mb-2">
+                Living abroad
+              </label>
+              {isEditing ? (
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.livesAbroad}
+                    onChange={(e) => handleInputChange('livesAbroad', e.target.checked)}
+                    className="mt-1 w-4 h-4 text-[#3B60C9] border-gray-300 rounded focus:ring-[#3B60C9]"
+                  />
+                  <span className="text-sm text-black">
+                    I live abroad (messages by email only, no SMS)
+                  </span>
+                </label>
+              ) : (
+                <p className="text-sm text-black">
+                  {formData.livesAbroad ? 'Yes (messages by email only)' : 'No'}
+                </p>
+              )}
+            </div>
+
+            {formData.livesAbroad && (
+              <div>
+                <label className="block text-sm font-medium text-black/70 mb-2">
+                  Foreign mobile number (Optional)
+                </label>
+                {isEditing ? (
+                  <Input
+                    type="tel"
+                    value={formData.foreignPhone}
+                    placeholder="e.g. +44 7911 123456"
+                    onChange={(e) => handleInputChange('foreignPhone', e.target.value)}
+                    className="w-full"
+                  />
+                ) : (
+                  <p className="text-sm text-black">{formData.foreignPhone || '—'}</p>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium text-black/70 mb-2">

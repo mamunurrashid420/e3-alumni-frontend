@@ -226,6 +226,8 @@ class ApiClient {
     name: string;
     email?: string | null;
     phone: string;
+    lives_abroad?: boolean;
+    foreign_phone?: string | null;
   }): Promise<User> {
     const response = await this.client.put<User>(endpoints.currentUser, data);
     return response.data;

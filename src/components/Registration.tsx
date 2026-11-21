@@ -53,6 +53,10 @@ const registrationSchema = z.object({
       }
       return nums.length === 11
     }, 'Mobile number must be 11 digits (e.g., 017XXXXXXXX)'),
+  livesAbroad: z.boolean(),
+  foreignPhone: z.string()
+    .refine((val) => val.trim() === '' || /^\+?[0-9][0-9 ()-]{5,28}$/.test(val.trim()), 'Use digits only, optionally starting with + (e.g. +44 7911 123456)')
+    .optional(),
   profession: z.string().min(1, 'Please enter your profession'),
   designation: z.string().optional(),
   instituteName: z.string().optional(),
@@ -85,6 +89,14 @@ const registrationSchema = z.object({
     message: 'Please upload your signature',
   }),
 }).superRefine((data, ctx) => {
+  // Members living abroad are contacted by email only
+  if (data.livesAbroad && (!data.email || data.email.trim() === '')) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Email is required if you live abroad: we will contact you by email only',
+      path: ['email'],
+    })
+  }
   // For general and lifetime members: SSC year is required
   if (data.membershipType === 'general' || data.membershipType === 'lifetime') {
     if (!data.sscYear || data.sscYear.trim() === '') {
@@ -147,6 +159,8 @@ export function Registration() {
       permanentAddress: '',
       email: '',
       mobileNumber: '',
+      livesAbroad: false,
+      foreignPhone: '',
       profession: '',
       designation: '',
       instituteName: '',
@@ -166,6 +180,7 @@ export function Registration() {
   })
 
   const membershipType = watch('membershipType')
+  const livesAbroad = watch('livesAbroad')
   const yearlyFee = watch('yearlyFee')
   const paymentMethod = watch('paymentMethod')
   const clearPaymentMethod = useCallback(() => setValue('paymentMethod', ''), [setValue])
@@ -525,6 +540,10 @@ export function Registration() {
       normalizedMobile = normalizedMobile.substring(2)
     }
     apiFormData.append('mobile_number', normalizedMobile)
+    apiFormData.append('lives_abroad', data.livesAbroad ? '1' : '0')
+    if (data.livesAbroad && data.foreignPhone?.trim()) {
+      apiFormData.append('foreign_phone', data.foreignPhone.trim())
+    }
     apiFormData.append('profession', data.profession)
     apiFormData.append('t_shirt_size', mapTShirtSize(data.tShirtSize))
     apiFormData.append('blood_group', data.bloodGroup)
@@ -1138,7 +1157,7 @@ export function Registration() {
                     {/* 13. Email */}
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium mb-2">
-                        Email
+                        Email {livesAbroad && <span className="text-red-500">*</span>}
                       </label>
                       <Input
                         id="email"
@@ -1156,7 +1175,7 @@ export function Registration() {
                     {/* 14. Mobile/Phone Number */}
                     <div>
                       <label htmlFor="phone" className="block text-sm font-medium mb-2">
-                        Mobile/Phone Number <span className="text-red-500">*</span>
+                        {livesAbroad ? 'Bangladesh Mobile Number' : 'Mobile/Phone Number'} <span className="text-red-500">*</span>
                       </label>
                       <Input
                         id="phone"
@@ -1169,7 +1188,47 @@ export function Registration() {
                           {errors.mobileNumber?.message || apiErrors.mobile_number?.[0]}
                         </p>
                       )}
+                      {livesAbroad && (
+                        <p className="mt-1 text-xs text-[#555555]">
+                          Used to log in. It can be a family member&apos;s number in Bangladesh.
+                        </p>
+                      )}
                     </div>
+                  </div>
+
+                  {/* Living abroad: email only, optional foreign number */}
+                  <div>
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        {...register('livesAbroad')}
+                        className="mt-1 w-4 h-4 text-[#3B60C9] border-gray-300 rounded focus:ring-[#3B60C9]"
+                      />
+                      <span className="text-sm text-black">
+                        I live abroad (outside Bangladesh)
+                        <span className="block text-xs text-[#555555]">
+                          Members living abroad receive all messages by email only, not by SMS.
+                        </span>
+                      </span>
+                    </label>
+                    {livesAbroad && (
+                      <div className="mt-4 lg:w-1/2 lg:pr-4">
+                        <label htmlFor="foreignPhone" className="block text-sm font-medium mb-2">
+                          Foreign Mobile Number
+                        </label>
+                        <Input
+                          id="foreignPhone"
+                          type="tel"
+                          placeholder="e.g. +44 7911 123456"
+                          {...register('foreignPhone')}
+                        />
+                        {(errors.foreignPhone || apiErrors.foreign_phone) && (
+                          <p className="mt-1 text-sm text-red-600">
+                            {errors.foreignPhone?.message || apiErrors.foreign_phone?.[0]}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* 15. Profession and 16. Designation */}

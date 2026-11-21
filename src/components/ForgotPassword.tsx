@@ -134,8 +134,8 @@ export function ForgotPassword() {
             <h1 className="text-3xl lg:text-4xl font-bold mb-2">Reset your password</h1>
             <p className="text-sm lg:text-base">
               {step === 'request'
-                ? "Enter the phone number or email you log in with. We'll text a 6-digit code to your registered phone."
-                : 'Enter the code we texted you and choose a new password.'}
+                ? "Enter the phone number or email you log in with. We'll send a 6-digit code to your registered phone, or by email if you live abroad."
+                : 'Enter the code we sent you and choose a new password.'}
             </p>
           </div>
 
