@@ -1,6 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Award, FileText } from 'lucide-react'
+import { Award, ClipboardList, FileText } from 'lucide-react'
+import { toast } from 'sonner'
+import { downloadMyMembershipForm } from '@/lib/membershipFormPdf'
 import { WelcomeBanner } from './dashboard/WelcomeBanner'
 import { InfoCard } from './dashboard/InfoCard'
 import { NotificationsSection } from './dashboard/NotificationsSection'
@@ -12,6 +14,18 @@ import { useAuthStore } from '@/stores/authStore'
 export function Dashboard() {
   const navigate = useNavigate()
   const { fetchUser, isAuthenticated, isLoading } = useAuthStore()
+  const [downloadingForm, setDownloadingForm] = useState(false)
+
+  const handleDownloadForm = async () => {
+    setDownloadingForm(true)
+    try {
+      await downloadMyMembershipForm()
+    } catch {
+      toast.error('Could not prepare your membership form. Please try again.')
+    } finally {
+      setDownloadingForm(false)
+    }
+  }
 
   useEffect(() => {
     const loadUser = async () => {
@@ -69,6 +83,14 @@ export function Dashboard() {
             description="The App Is A Great Way To Stay Connected With Your Colleagues And Learn About What They're Working On. You Can Also Use The App"
             actionIcon="arrow"
             onAction={() => navigate({ to: '/payment' })}
+          />
+          <InfoCard
+            icon={<ClipboardList className="w-12 h-12 text-emerald-600" />}
+            title="Membership form"
+            description="Download your filled-in membership form as a PDF, with your current profile details, photo and signature."
+            actionIcon="download"
+            onAction={handleDownloadForm}
+            isLoading={downloadingForm}
           />
         </div>
 

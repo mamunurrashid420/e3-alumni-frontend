@@ -22,6 +22,7 @@ import type {
   BatchRepresentative,
   AboutListResponse,
   CertificateSignatories,
+  RegistrationFormData,
   CommitteeTerm,
   ExecutiveCommitteeEntry,
   MySelfDeclaration,
@@ -359,6 +360,11 @@ class ApiClient {
   async getCertificateSignatories(): Promise<CertificateSignatories> {
     const response = await this.client.get<CertificateSignatories>(endpoints.certificateSignatories);
     return response.data;
+  }
+
+  async getMyRegistrationForm(): Promise<RegistrationFormData> {
+    const response = await this.client.get<{ data: RegistrationFormData }>(endpoints.myRegistrationForm);
+    return response.data.data;
   }
 
   async getMySelfDeclaration(): Promise<MySelfDeclaration> {

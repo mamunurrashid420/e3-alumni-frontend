@@ -353,6 +353,41 @@ export interface Signatory {
 }
 
 /** GET /user/certificate-signatories: who signs the member's certificate, by its issued-on date. */
+/** Data printed on the membership form PDF (constitution Appendix 04). */
+export interface RegistrationFormData {
+  membership_no: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
+  membership_type: MembershipType | null;
+  full_name: string | null;
+  name_bangla: string | null;
+  father_name: string | null;
+  mother_name: string | null;
+  gender: 'MALE' | 'FEMALE' | 'OTHER' | null;
+  jsc_year: number | null;
+  ssc_year: number | null;
+  studentship_proof_type: string | null;
+  highest_educational_degree: string | null;
+  present_address: string | null;
+  permanent_address: string | null;
+  email: string | null;
+  mobile_number: string | null;
+  profession: string | null;
+  designation: string | null;
+  institute_name: string | null;
+  t_shirt_size: string | null;
+  blood_group: string | null;
+  entry_fee: string | number | null;
+  yearly_fee: string | number | null;
+  payment_years: string | number | null;
+  total_paid_amount: string | number | null;
+  submitted_at: string | null;
+  approved_at: string | null;
+  /** Data URL. */
+  photo: string | null;
+  /** Data URL. */
+  signature: string | null;
+}
+
 export interface CertificateSignatories {
   date: string;
   president: Signatory;
