@@ -74,22 +74,32 @@ export function SubCommittees({ committee, term: termId }: { committee: SubCommi
         </nav>
 
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-primary-custom text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">
-              {info?.label}
-              {term ? ` ${term.label}` : ''}
-            </h1>
-            {term != null && !term.is_current ? (
-              <Link
-                to="/committees/sub-committees/$committee"
+          <div className="bg-primary-custom text-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold">
+                {info?.label}
+                {term ? ` ${term.label}` : ''}
+              </h1>
+              {term != null && !term.is_current ? (
+                <Link
+                  to="/committees/sub-committees/$committee"
+                  params={{ committee }}
+                  search={{ term: undefined }}
+                  className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
+                >
+                  ← Current committee
+                </Link>
+              ) : (
+                <p className="text-sm sm:text-base mt-1 opacity-90">Committee members</p>
+              )}
+            </div>
+            {!loading && (
+              <PreviousCommittees
+                terms={terms}
+                basePath="/committees/sub-committees/$committee"
                 params={{ committee }}
-                search={{ term: undefined }}
-                className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
-              >
-                ← Current committee
-              </Link>
-            ) : (
-              <p className="text-sm sm:text-base mt-1 opacity-90">Committee members</p>
+                shownTermId={term?.id ?? null}
+              />
             )}
           </div>
           <div className="p-4 sm:p-6">
@@ -150,14 +160,6 @@ export function SubCommittees({ committee, term: termId }: { committee: SubCommi
                   </article>
                 ))}
               </div>
-            )}
-            {!loading && (
-              <PreviousCommittees
-                terms={terms}
-                basePath="/committees/sub-committees/$committee"
-                params={{ committee }}
-                shownTermId={term?.id ?? null}
-              />
             )}
           </div>
         </div>

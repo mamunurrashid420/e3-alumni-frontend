@@ -78,18 +78,23 @@ export function ExecutiveMembers({ term: termId }: { term?: number }) {
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-primary-custom text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">
-              Executive Committee{term ? ` ${term.label}` : ''}
-            </h1>
-            {showingPastTerm && (
-              <Link
-                to="/about/executive-members"
-                search={{ term: undefined }}
-                className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
-              >
-                ← Current committee
-              </Link>
+          <div className="bg-primary-custom text-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold">
+                Executive Committee{term ? ` ${term.label}` : ''}
+              </h1>
+              {showingPastTerm && (
+                <Link
+                  to="/about/executive-members"
+                  search={{ term: undefined }}
+                  className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
+                >
+                  ← Current committee
+                </Link>
+              )}
+            </div>
+            {!loading && (
+              <PreviousCommittees terms={terms} basePath="/about/executive-members" shownTermId={term?.id ?? null} />
             )}
           </div>
           <div className="p-4 sm:p-6 overflow-x-auto">
@@ -122,9 +127,6 @@ export function ExecutiveMembers({ term: termId }: { term?: number }) {
                   </div>
                 )}
               </>
-            )}
-            {!loading && (
-              <PreviousCommittees terms={terms} basePath="/about/executive-members" shownTermId={term?.id ?? null} />
             )}
           </div>
         </div>

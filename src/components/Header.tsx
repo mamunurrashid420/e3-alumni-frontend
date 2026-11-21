@@ -25,25 +25,20 @@ interface NavItem {
   menu?: MenuEntry[]
 }
 
-const committeesMenu: MenuEntry[] = [
-  { label: 'Executive Members', href: '/about/executive-members' },
-  { label: 'Advisory Body', href: '/about/advisory-body' },
-  { label: 'Founding Convening Committee', href: '/about/convening-committee' },
-  {
-    label: 'Sub-Committees',
-    children: SUB_COMMITTEES.map((committee) => ({
-      label: committee.shortLabel,
-      href: `/committees/sub-committees/${committee.slug}`,
-    })),
-  },
-]
+const subCommitteesMenu: MenuEntry[] = SUB_COMMITTEES.map((committee) => ({
+  label: committee.shortLabel,
+  href: `/committees/sub-committees/${committee.slug}`,
+}))
 
 const aboutMenu: MenuEntry[] = [
   { label: 'About Us', href: '/about' },
   { label: 'Our History', href: '/about/history' },
   { label: 'Mission & Vision', href: '/about/mission-vision' },
   { label: 'Messages from the President & Secretary General', href: '/about/president' },
-  { label: 'Committees', children: committeesMenu },
+  { label: 'Executive Members', href: '/about/executive-members' },
+  { label: 'Advisory Body', href: '/about/advisory-body' },
+  { label: 'Founding Convening Committee', href: '/about/convening-committee' },
+  { label: 'Sub-Committees', children: subCommitteesMenu },
   { label: 'Teachers & Staff', href: '/about/teachers' },
   { label: 'Honor Board', href: '/about/honor-board' },
   { label: 'Batch Representatives', href: '/about/batch-representatives' },

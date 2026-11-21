@@ -44,20 +44,25 @@ export function AdvisoryBody({ term: termId }: { term?: number }) {
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-primary-custom text-white px-6 py-4">
-            <h1 className="text-2xl sm:text-3xl font-bold">
-              Advisory Body{term ? ` ${term.label}` : ''}
-            </h1>
-            {term != null && !term.is_current ? (
-              <Link
-                to="/about/advisory-body"
-                search={{ term: undefined }}
-                className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
-              >
-                ← Current advisory body
-              </Link>
-            ) : (
-              <p className="text-sm sm:text-base mt-1 opacity-90">Advisory Body members</p>
+          <div className="bg-primary-custom text-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold">
+                Advisory Body{term ? ` ${term.label}` : ''}
+              </h1>
+              {term != null && !term.is_current ? (
+                <Link
+                  to="/about/advisory-body"
+                  search={{ term: undefined }}
+                  className="inline-block text-sm sm:text-base mt-1 opacity-90 hover:underline"
+                >
+                  ← Current advisory body
+                </Link>
+              ) : (
+                <p className="text-sm sm:text-base mt-1 opacity-90">Advisory Body members</p>
+              )}
+            </div>
+            {!loading && (
+              <PreviousCommittees terms={terms} basePath="/about/advisory-body" shownTermId={term?.id ?? null} />
             )}
           </div>
           <div className="p-4 sm:p-6 overflow-x-auto">
@@ -114,9 +119,6 @@ export function AdvisoryBody({ term: termId }: { term?: number }) {
                   </article>
                 ))}
               </div>
-            )}
-            {!loading && (
-              <PreviousCommittees terms={terms} basePath="/about/advisory-body" shownTermId={term?.id ?? null} />
             )}
           </div>
         </div>
