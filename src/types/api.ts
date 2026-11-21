@@ -161,6 +161,7 @@ export interface Payment {
   payment_purpose: PaymentPurpose;
   payment_purpose_details: string | null;
   payment_amount: number;
+  remarks: string | null;
   payment_proof_file: string | null;
   status: PaymentStatus;
   approved_by: number | null;

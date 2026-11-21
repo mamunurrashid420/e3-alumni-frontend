@@ -122,6 +122,11 @@ export function Payment() {
                             {payment.payment_purpose_details}
                           </span>
                         )}
+                        {payment.remarks && (
+                          <span className="block text-xs italic text-[#4b5563] whitespace-pre-line">
+                            {payment.remarks}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         ৳{payment.payment_amount.toLocaleString()}

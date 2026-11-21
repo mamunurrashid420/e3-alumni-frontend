@@ -54,6 +54,7 @@ const createPaymentSchema = (isAuthenticated: boolean) => z.object({
     ? z.string().optional() 
     : z.string().min(1, 'Mobile number is required').trim(),
   payment_method: z.string().min(1, 'Please select a payment method'),
+  remarks: z.string().max(1000, 'Please keep remarks under 1000 characters').optional(),
   payment_amount: z.string().min(1, 'Please enter a payment amount').refine(
     (val) => {
       const num = parseFloat(val)
@@ -122,6 +123,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
       address: '',
       mobile_number: '',
       payment_amount: '',
+      remarks: '',
       payment_proof_file: undefined as any,
     },
   })
@@ -204,6 +206,7 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
       'mobile_number',
       'payment_method',
       'payment_amount',
+      'remarks',
       'payment_proof_file',
     ]
 
@@ -416,6 +419,10 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
       }
       apiFormData.append('payment_method', data.payment_method)
       apiFormData.append('payment_amount', data.payment_amount)
+      const remarks = data.remarks?.trim()
+      if (remarks) {
+        apiFormData.append('remarks', remarks)
+      }
       apiFormData.append('payment_proof_file', data.payment_proof_file)
 
       const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
@@ -758,6 +765,29 @@ export function MakePayment({ showMemberId = true }: MakePaymentProps = {}) {
             {(errors.payment_amount || apiErrors.payment_amount) && (
               <p className="mt-1 text-sm text-red-600">
                 {errors.payment_amount?.message || apiErrors.payment_amount?.[0]}
+              </p>
+            )}
+          </div>
+
+          {/* Remarks (optional note for the admins) */}
+          <div>
+            <label htmlFor="remarks" className="block text-sm font-medium mb-2">
+              Remarks <span className="font-normal text-[#4b5563]">(optional)</span>
+            </label>
+            <textarea
+              id="remarks"
+              rows={3}
+              maxLength={1000}
+              placeholder="Anything we should know about this payment, e.g. paid on behalf of someone, or the transaction ID"
+              {...register('remarks')}
+              className={cn(
+                "flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none",
+                (errors.remarks || apiErrors.remarks) && 'border-red-500'
+              )}
+            />
+            {(errors.remarks || apiErrors.remarks) && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.remarks?.message || apiErrors.remarks?.[0]}
               </p>
             )}
           </div>
