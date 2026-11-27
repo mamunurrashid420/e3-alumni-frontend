@@ -399,6 +399,21 @@ export interface CertificateSignatories {
   secretary_general: Signatory;
 }
 
+/** GET /user/self-declarations/{id}/form: data printed on the self-declaration PDF. */
+export interface SelfDeclarationFormData {
+  id: number;
+  name: string;
+  /** The declared post. */
+  designation: string | null;
+  member_no: string | null;
+  committee_term: string | null;
+  date: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
+  approved_at: string | null;
+  /** Data URL. */
+  signature: string | null;
+}
+
 /** GET /user/self-declaration: the term open for filing and the member's latest declaration in it. */
 export interface MySelfDeclaration {
   term: CommitteeTerm | null;

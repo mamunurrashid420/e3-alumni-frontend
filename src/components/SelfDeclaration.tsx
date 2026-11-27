@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Upload, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Upload, CheckCircle2, AlertCircle, FileDown } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { apiClient } from '@/api/client'
+import { downloadMySelfDeclaration } from '@/lib/selfDeclarationFormPdf'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/authStore'
 import type { MemberType, MySelfDeclaration } from '@/types/api'
@@ -45,6 +46,30 @@ const selfDeclarationSchema = z.object({
 })
 
 type SelfDeclarationFormData = z.infer<typeof selfDeclarationSchema>
+
+/** Saves the member's filed declaration as a PDF (the same page admins download). */
+function DownloadDeclarationButton({ id }: { id: number }) {
+  const [busy, setBusy] = useState(false)
+
+  const handleClick = async () => {
+    setBusy(true)
+    try {
+      await downloadMySelfDeclaration(id)
+    } catch (error) {
+      console.error('Error downloading self-declaration:', error)
+      toast.error('স্ব-ঘোষণাপত্র ডাউনলোড করা যায়নি')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Button type="button" variant="outline" onClick={handleClick} disabled={busy} className="mt-4">
+      <FileDown className="w-4 h-4 mr-2" />
+      {busy ? 'প্রস্তুত হচ্ছে…' : 'স্ব-ঘোষণাপত্র ডাউনলোড (PDF)'}
+    </Button>
+  )
+}
 
 export function SelfDeclaration() {
   const [loading, setLoading] = useState(false)
@@ -282,6 +307,7 @@ export function SelfDeclaration() {
             {mine.term.label} কমিটির জন্য আপনার স্ব-ঘোষণাপত্র অনুমোদিত হয়েছে। পদবী:{' '}
             {declaration.secondary_member_type?.name ?? '—'}
           </p>
+          <DownloadDeclarationButton id={declaration.id} />
         </div>
       </div>
     )
@@ -305,6 +331,7 @@ export function SelfDeclaration() {
               জমা দেওয়ার তারিখ: {new Date(declaration.date).toLocaleDateString('bn-BD')}
             </p>
           )}
+          <DownloadDeclarationButton id={declaration.id} />
         </div>
       </div>
     )

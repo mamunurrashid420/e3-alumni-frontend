@@ -26,6 +26,7 @@ import type {
   CommitteeTerm,
   ExecutiveCommitteeEntry,
   MySelfDeclaration,
+  SelfDeclarationFormData,
   TermRoster,
   Download,
   Event,
@@ -372,6 +373,11 @@ class ApiClient {
   async getMySelfDeclaration(): Promise<MySelfDeclaration> {
     const response = await this.client.get<MySelfDeclaration>(endpoints.mySelfDeclaration);
     return response.data;
+  }
+
+  async getMySelfDeclarationForm(id: number): Promise<SelfDeclarationFormData> {
+    const response = await this.client.get<{ data: SelfDeclarationFormData }>(endpoints.mySelfDeclarationForm(id));
+    return response.data.data;
   }
 
   async getCommitteeTerms(): Promise<{ data: CommitteeTerm[] }> {

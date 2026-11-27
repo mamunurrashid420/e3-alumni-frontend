@@ -20,6 +20,7 @@ export const endpoints = {
   // Self Declarations
   selfDeclarations: `${API_BASE}/self-declarations`,
   mySelfDeclaration: `${API_BASE}/user/self-declaration`,
+  mySelfDeclarationForm: (id: number) => `${API_BASE}/user/self-declarations/${id}/form`,
   certificateSignatories: `${API_BASE}/user/certificate-signatories`,
   myRegistrationForm: `${API_BASE}/user/registration-form`,
   selfDeclaration: (id: number) => `${API_BASE}/self-declarations/${id}`,
