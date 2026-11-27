@@ -32,6 +32,7 @@ import { MembershipInstructions } from '@/components/MembershipInstructions'
 import { Downloads } from '@/components/Downloads'
 import { EventsList } from '@/components/EventsList'
 import { EventDetail } from '@/components/EventDetail'
+import { ProgramDetail } from '@/components/ProgramDetail'
 
 // Root route
 const rootRoute = createRootRoute({
@@ -500,6 +501,17 @@ const eventDetailRoute = createRoute({
   ),
 })
 
+// Program detail by id (the "Read more" link on a homepage program card)
+const programDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/programs/$id',
+  component: () => (
+    <HomepageLayout>
+      <ProgramDetail />
+    </HomepageLayout>
+  ),
+})
+
 // Membership route
 const membershipRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -571,6 +583,7 @@ const routeTree = rootRoute.addChildren([
   jobDetailRoute,
   eventsRoute,
   eventDetailRoute,
+  programDetailRoute,
   membershipRoute,
   downloadsRoute,
   contactRoute,

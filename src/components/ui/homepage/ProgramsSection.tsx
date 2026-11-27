@@ -1,32 +1,21 @@
 import { useState, useId, useEffect } from 'react'
+import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Program } from '@/types/api'
 import { ProgramIcon } from './ProgramIcon'
-import event1 from '@/assets/alumni/event/1.jpg'
-import event2 from '@/assets/alumni/event/2.jpg'
-import event3 from '@/assets/alumni/event/3.jpeg'
-import event4 from '@/assets/alumni/event/4.jpeg'
-import gallery1 from '@/assets/alumni/gallery/1.jpg'
-import gallery2 from '@/assets/alumni/gallery/2.jpg'
-import gallery3 from '@/assets/alumni/gallery/3.jpeg'
-import gallery4 from '@/assets/alumni/gallery/4.jpeg'
-import galleryBatch2005 from '@/assets/alumni/gallery/Batch-2005.jpg'
-import oldCoaching from '@/assets/alumni/old-coaching.jpeg'
-
-// Array of all available images (excluding logo)
-const alumniImages = [event1, event2, event3, event4, gallery1, gallery2, gallery3, gallery4, galleryBatch2005, oldCoaching]
-
-/** Image for a card with no photo of its own: always the same one, never a random pick. */
-const DEFAULT_PROGRAM_IMAGE = alumniImages[0]
+import { DEFAULT_PROGRAM_IMAGE } from './programImages'
 
 interface ProgramCardProps {
+  id: number
   image: string
   icon: React.ReactNode
   title: string
   description: string
+  /** The program has a details page: the title and a "Read more" link go there. */
+  hasDetails: boolean
 }
 
-function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
+function ProgramCard({ id, image, icon, title, description, hasDetails }: ProgramCardProps) {
   const uniqueId = useId().replace(/:/g, '_')
   return (
     <div 
@@ -64,7 +53,13 @@ function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
           style={{ color: '#211F38' }}
           title={title}
         >
-          {title}
+          {hasDetails ? (
+            <Link to="/programs/$id" params={{ id: String(id) }} className="hover:text-[#7166F5] transition-colors">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h3>
       </div>
       
@@ -85,6 +80,17 @@ function ProgramCard({ image, icon, title, description }: ProgramCardProps) {
         >
           {description}
         </p>
+        {hasDetails && (
+          <Link
+            to="/programs/$id"
+            params={{ id: String(id) }}
+            className="relative z-10 mt-1 inline-flex items-center gap-1 text-sm font-bold hover:underline underline-offset-2"
+            style={{ color: '#7166F5' }}
+            aria-label={`Read more about ${title}`}
+          >
+            Read more <span aria-hidden>→</span>
+          </Link>
+        )}
       </div>
 
       {/* Decorative Corner */}
@@ -247,10 +253,12 @@ export function ProgramsSection({ programs, loading }: ProgramsSectionProps) {
               : visiblePrograms.map((program) => (
                   <ProgramCard
                     key={program.id}
+                    id={program.id}
                     image={program.photo_url ?? DEFAULT_PROGRAM_IMAGE}
                     icon={<ProgramIcon icon={program.icon} />}
                     title={program.title}
                     description={program.description}
+                    hasDetails={Boolean(program.details)}
                   />
                 ))}
           </div>

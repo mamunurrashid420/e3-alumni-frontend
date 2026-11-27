@@ -669,6 +669,8 @@ export interface Program {
   id: number;
   title: string;
   description: string;
+  /** Rich-text HTML for the program page; null when the card has no page. */
+  details: string | null;
   icon: ProgramIconKey;
   photo_url: string | null;
   is_visible: boolean;

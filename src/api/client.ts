@@ -39,6 +39,7 @@ import type {
   GalleryPhotoListResponse,
   NoticeItem,
   NoticeListResponse,
+  Program,
   NewsItem,
   NewsListResponse,
   JobListResponse,
@@ -541,6 +542,18 @@ class ApiClient {
     const response = await this.client.get<{ data: NoticeItem }>(
       endpoints.notice(id)
     );
+    return response.data;
+  }
+
+  /** Homepage program cards, visible only (public). */
+  async getPrograms(): Promise<{ data: Program[] }> {
+    const response = await this.client.get<{ data: Program[] }>(endpoints.programs);
+    return response.data;
+  }
+
+  /** Single program for its page (public: visible only). */
+  async getProgram(id: number): Promise<{ data: Program }> {
+    const response = await this.client.get<{ data: Program }>(endpoints.program(id));
     return response.data;
   }
 
