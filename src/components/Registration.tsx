@@ -76,18 +76,14 @@ const registrationSchema = z.object({
   termsAccepted: z.boolean().refine((val) => val === true, {
     message: 'Please accept the terms and conditions to continue',
   }),
-  studentshipProofFile: z.union([z.instanceof(File), z.undefined()]).refine((val) => val instanceof File, {
-    message: 'Please upload your studentship proof copy',
-  }),
+  studentshipProofFile: z.union([z.instanceof(File), z.undefined()]).optional(),
   paymentReceiptFile: z.union([z.instanceof(File), z.undefined()]).refine((val) => val instanceof File, {
     message: 'Please upload your payment receipt',
   }),
   photo: z.union([z.instanceof(File), z.undefined()]).refine((val) => val instanceof File, {
     message: 'Please upload a formal photo of yourself',
   }),
-  signature: z.union([z.instanceof(File), z.undefined()]).refine((val) => val instanceof File, {
-    message: 'Please upload your signature',
-  }),
+  signature: z.union([z.instanceof(File), z.undefined()]).optional(),
 }).superRefine((data, ctx) => {
   // Members living abroad are contacted by email only
   if (data.livesAbroad && (!data.email || data.email.trim() === '')) {
@@ -500,11 +496,6 @@ export function Registration() {
       toast.error('Please select a payment method')
       return
     }
-    if (!(data.studentshipProofFile instanceof File)) {
-      setLoading(false)
-      toast.error('Please upload your studentship proof copy')
-      return
-    }
     if (!(data.paymentReceiptFile instanceof File)) {
       setLoading(false)
       toast.error('Please upload your payment receipt')
@@ -513,11 +504,6 @@ export function Registration() {
     if (!(data.photo instanceof File)) {
       setLoading(false)
       toast.error('Please upload a formal photo of yourself')
-      return
-    }
-    if (!(data.signature instanceof File)) {
-      setLoading(false)
-      toast.error('Please upload your signature')
       return
     }
 
@@ -549,10 +535,14 @@ export function Registration() {
     apiFormData.append('blood_group', data.bloodGroup)
     apiFormData.append('payment_years', data.paymentYears)
     apiFormData.append('payment_method', data.paymentMethod)
-    apiFormData.append('studentship_proof_file', data.studentshipProofFile)
+    if (data.studentshipProofFile instanceof File) {
+      apiFormData.append('studentship_proof_file', data.studentshipProofFile)
+    }
     apiFormData.append('receipt_file', data.paymentReceiptFile)
     apiFormData.append('photo', data.photo)
-    apiFormData.append('signature', data.signature)
+    if (data.signature instanceof File) {
+      apiFormData.append('signature', data.signature)
+    }
 
     // Optional fields
     if (data.motherName) {
@@ -1041,7 +1031,7 @@ export function Registration() {
                     {/* 09. Studentship Proof Copy */}
                     <div className="flex flex-col">
                       <label htmlFor="studentshipProofType" className="block text-sm font-medium mb-2">
-                        Studentship Proof Copy <span className="text-red-500">*</span>
+                        Studentship Proof Copy
                       </label>
                       <Controller
                         name="studentshipProofType"
@@ -1380,7 +1370,7 @@ export function Registration() {
                     {/* Signature */}
                     <div className="flex flex-col">
                       <label className="block text-sm font-medium mb-2">
-                        Signature <span className="text-red-500">*</span>
+                        Signature
                       </label>
                       <div
                         className={cn(
