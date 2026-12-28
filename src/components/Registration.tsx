@@ -476,7 +476,7 @@ export function Registration() {
       toast.error('Please select your gender')
       return
     }
-    if (!data.tShirtSize || !['xxxl', 'xxl', 'xl', 'l', 'm', 's'].includes(data.tShirtSize)) {
+    if (!data.tShirtSize || !['5xl', '4xl', 'xxxl', 'xxl', 'xl', 'l', 'm', 's'].includes(data.tShirtSize)) {
       setLoading(false)
       toast.error('Please select your T-shirt size')
       return
