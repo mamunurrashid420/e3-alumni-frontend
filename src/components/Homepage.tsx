@@ -28,6 +28,14 @@ export function Homepage() {
       .finally(() => setLoading(false))
   }, [])
 
+  // The footer's /#jobs and /#gallery links: the sections above grow once the data arrives, so go there again.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!loading && id) {
+      document.getElementById(id)?.scrollIntoView()
+    }
+  }, [loading])
+
   return (
     <div className="relative w-full">
       <NoticeBar notices={data?.notices.data ?? []} loading={loading} />

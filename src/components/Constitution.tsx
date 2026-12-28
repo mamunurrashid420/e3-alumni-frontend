@@ -98,8 +98,7 @@ export function Constitution() {
     [entries],
   )
 
-  // First render with data: go to the page named in the URL. Without a page, start at the top: the router
-  // keeps the previous page's scroll position.
+  // First render with data: go to the page named in the URL. Without a page, start at the top.
   useEffect(() => {
     if (entries.length === 0 || initialScrollDone.current) {
       return
@@ -110,9 +109,6 @@ export function Constitution() {
     })
     return () => cancelAnimationFrame(frame)
   }, [entries, goToLocation])
-
-  // On leaving, reset to the top so the next page does not open part-way down this long document.
-  useEffect(() => () => window.scrollTo(0, 0), [])
 
   // URLs this page put in the address bar itself; any other router location change while mounted (a
   // header link to /constitution, Back/Forward between constitution entries) is a navigation to follow.

@@ -68,7 +68,7 @@ export function GallerySection({ photos, loading }: GallerySectionProps) {
     return (
       <section
         id="gallery"
-        className="w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
+        className="scroll-mt-[100px] sm:scroll-mt-[122px] lg:scroll-mt-[132px] w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
       >
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-[336px] box-border">
           <h2
@@ -89,7 +89,7 @@ export function GallerySection({ photos, loading }: GallerySectionProps) {
     return (
       <section
         id="gallery"
-        className="w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
+        className="scroll-mt-[100px] sm:scroll-mt-[122px] lg:scroll-mt-[132px] w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
       >
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-[336px] box-border">
           <h2
@@ -109,7 +109,7 @@ export function GallerySection({ photos, loading }: GallerySectionProps) {
   return (
     <section
       id="gallery"
-      className="w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
+      className="scroll-mt-[100px] sm:scroll-mt-[122px] lg:scroll-mt-[132px] w-full py-12 md:py-16 flex flex-col items-center gap-6 md:gap-8 lg:gap-9"
     >
       <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-[336px] box-border">
         <h2

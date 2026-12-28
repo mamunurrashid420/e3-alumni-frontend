@@ -3,6 +3,7 @@ import { Toaster } from 'sonner'
 import { HomepageLayout } from '@/layouts/HomepageLayout'
 import { UserSpaceLayout } from '@/layouts/UserSpaceLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { setupScrollPosition } from '@/lib/scrollPosition'
 import { Homepage } from '@/components/Homepage'
 import { Registration } from '@/components/Registration'
 import { Login } from '@/components/Login'
@@ -618,6 +619,8 @@ const routeTree = rootRoute.addChildren([
 
 // Create router
 export const router = createRouter({ routeTree })
+
+setupScrollPosition(router)
 
 declare module '@tanstack/react-router' {
   interface Register {
