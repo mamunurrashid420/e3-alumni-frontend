@@ -33,6 +33,7 @@ import { Downloads } from '@/components/Downloads'
 import { EventsList } from '@/components/EventsList'
 import { EventDetail } from '@/components/EventDetail'
 import { ProgramDetail } from '@/components/ProgramDetail'
+import { AdmitCardDownload } from '@/components/AdmitCardDownload'
 
 // Root route
 const rootRoute = createRootRoute({
@@ -556,6 +557,17 @@ const privacyPolicyRoute = createRoute({
   ),
 })
 
+// Admit card route (private link sent by SMS, no login)
+const admitCardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admit-card/$token',
+  component: () => (
+    <HomepageLayout>
+      <AdmitCardDownload />
+    </HomepageLayout>
+  ),
+})
+
 // Create route tree
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -577,6 +589,7 @@ const routeTree = rootRoute.addChildren([
   constitutionPageRoute,
   constitutionSubpageRoute,
   scholarshipRoute,
+  admitCardRoute,
   newsEventsRoute,
   newsDetailRoute,
   noticeDetailRoute,

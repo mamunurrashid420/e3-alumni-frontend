@@ -258,11 +258,12 @@ export function ScholarshipApplicationFormPage() {
           </label>
           <Input
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
             onChange={(e) => setApplicantSignatureFile(e.target.files?.[0] ?? null)}
             required
             className="w-full"
           />
+          <p className="mt-1 text-xs text-[#737092]">JPG or PNG, up to 5 MB. Sign on white paper and take a clear photo.</p>
         </div>
         <div className="flex gap-2 pt-2">
           <Button type="submit" disabled={submitting}>

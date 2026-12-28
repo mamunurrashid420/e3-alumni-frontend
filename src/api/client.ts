@@ -34,6 +34,7 @@ import type {
   EventDetailResponse,
   ScholarshipListResponse,
   ScholarshipHoldersResponse,
+  AdmitCardData,
   ScholarshipApplicationSubmitResponse,
   HomepageStats,
   GalleryPhotoListResponse,
@@ -485,6 +486,12 @@ class ApiClient {
   async getScholarshipHolders(): Promise<ScholarshipHoldersResponse> {
     const response = await this.client.get<ScholarshipHoldersResponse>(endpoints.scholarshipHolders);
     return response.data;
+  }
+
+  /** Admit card opened with the private link from the applicant's SMS (no login). */
+  async getAdmitCard(token: string): Promise<AdmitCardData> {
+    const response = await this.client.get<{ data: AdmitCardData }>(endpoints.admitCard(token));
+    return response.data.data;
   }
 
   /** Submit scholarship application (public; auth optional for user_id). */

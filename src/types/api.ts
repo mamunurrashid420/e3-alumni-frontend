@@ -219,8 +219,42 @@ export interface Scholarship {
   exam_subjects: string[] | null;
   exam_instructions: string | null;
   results_published_on: string | null;
+  convener_name: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface AdmitCardSignatory {
+  name: string | null;
+  /** Signature image as a data URL, or null for a blank line. */
+  signature: string | null;
+}
+
+/** Everything printed on an admit card; images are data URLs. */
+export interface AdmitCardData {
+  roll_number: number;
+  applicant_name: string;
+  school_name: string | null;
+  eiin: string | null;
+  class_or_grade: string | null;
+  father_name: string | null;
+  mother_name: string | null;
+  date_of_birth: string | null;
+  gender: 'MALE' | 'FEMALE' | 'OTHER' | null;
+  photo: string | null;
+  /** The student's uploaded signature, or null for a blank line. */
+  applicant_signature: string | null;
+  scholarship_name: string;
+  exam_title: string | null;
+  exam_centre: string | null;
+  exam_year: number | null;
+  exam_subjects: string[];
+  exam_instructions: string | null;
+  signatories: {
+    convener: AdmitCardSignatory;
+    secretary_general: AdmitCardSignatory;
+    president: AdmitCardSignatory;
+  };
 }
 
 export interface ScholarshipHolder {
