@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import logoWatermark from '@/assets/alumni/logo-watermark.webp'
 
 const ASSOCIATION_NAME = 'জাহাপুর মাধ্যমিক বিদ্যালয় অ্যালামনাই অ্যাসোসিয়েশন'
 
@@ -6,13 +7,8 @@ const ASSOCIATION_NAME = 'জাহাপুর মাধ্যমিক বি�
 const FRAME_BACKGROUND =
   'linear-gradient(135deg, #d9d9d9 0%, #d9d9d9 16%, #a6a6a6 16%, #a6a6a6 58%, #c9c9c9 58%, #c9c9c9 76%, #a6a6a6 76%, #a6a6a6 100%)'
 
-// The booklet's faint diagonal "JSSAA", repeated down the sheet.
-const WATERMARK = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">' +
-    '<text x="400" y="550" text-anchor="middle" dominant-baseline="middle" transform="rotate(-58 400 550)" ' +
-    'font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="300" fill="#000" fill-opacity="0.045">JSSAA</text>' +
-    '</svg>',
-)}")`
+// The association's logo, faint, repeated down the sheet (the tile is already faded and spaced).
+const WATERMARK = `url("${logoWatermark}")`
 
 function Diamond({ className = '' }: { className?: string }) {
   return <span aria-hidden className={`inline-block h-5 w-5 shrink-0 rotate-45 bg-[#111827] sm:h-7 sm:w-7 ${className}`} />
