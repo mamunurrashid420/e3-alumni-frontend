@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import logo from '@/assets/alumni/logo.jpg';
+import { LogoWatermark } from '@/components/print/PrintBits';
 import { A4_HEIGHT_PX, A4_WIDTH_PX } from '@/lib/pdfFromElement';
 import type { SelfDeclarationFormData } from '@/types/api';
 
@@ -22,37 +23,6 @@ const dmy = (iso: string | null): string => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB');
 };
-
-/** Large light-grey diagonal "JSSAA" behind the page content. */
-function Watermark() {
-  return (
-    <div
-      aria-hidden
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }}
-    >
-      <span
-        style={{
-          transform: 'rotate(-50deg)',
-          fontSize: 175,
-          fontWeight: 900,
-          letterSpacing: 12,
-          color: '#e6e6e6',
-          fontFamily: 'Arial, Helvetica, sans-serif',
-        }}
-      >
-        JSSAA
-      </span>
-    </div>
-  );
-}
 
 /** A value filled into the declaration sentence, underlined like a written-in blank. */
 function Blank({ children, minWidth = 150 }: { children: ReactNode; minWidth?: number }) {
@@ -108,7 +78,7 @@ export function SelfDeclarationFormPage({ form }: { form: SelfDeclarationFormDat
         lineHeight: 1.75,
       }}
     >
-      <Watermark />
+      <LogoWatermark src={logo} />
       <div
         style={{
           position: 'relative',

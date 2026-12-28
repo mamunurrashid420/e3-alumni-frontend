@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import logo from '@/assets/alumni/logo.jpg';
+import { LogoWatermark } from '@/components/print/PrintBits';
 import { A4_HEIGHT_PX, A4_WIDTH_PX } from '@/lib/pdfFromElement';
 import type { RegistrationFormData } from '@/types/api';
 
@@ -9,36 +10,6 @@ export const MEMBERSHIP_FORM_ROOT_ID = 'membership-form';
 
 const BORDER = '1px solid #000';
 
-/** Large light-grey diagonal "JSSAA" behind the page content. */
-function Watermark() {
-  return (
-    <div
-      aria-hidden
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }}
-    >
-      <span
-        style={{
-          transform: 'rotate(-50deg)',
-          fontSize: 175,
-          fontWeight: 900,
-          letterSpacing: 12,
-          color: '#e6e6e6',
-          fontFamily: 'Arial, Helvetica, sans-serif',
-        }}
-      >
-        JSSAA
-      </span>
-    </div>
-  );
-}
 const PROOF_OPTIONS = [
   ['JSC', 'JSC'],
   ['EIGHT', 'Eight'],
@@ -191,7 +162,7 @@ export function MembershipFormPage({ form }: { form: RegistrationFormData }) {
         lineHeight: 1.3,
       }}
     >
-      <Watermark />
+      <LogoWatermark src={logo} />
       <div
         style={{
           position: 'relative',
