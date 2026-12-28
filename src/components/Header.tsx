@@ -42,7 +42,12 @@ const aboutMenu: MenuEntry[] = [
   { label: 'Teachers & Staff', href: '/about/teachers' },
   { label: 'Honor Board', href: '/about/honor-board' },
   { label: 'Batch Representatives', href: '/about/batch-representatives' },
+]
+
+const membershipMenu: MenuEntry[] = [
+  { label: 'Our Members', href: '/membership' },
   { label: 'Instructions to apply for membership', href: '/about/membership-instructions' },
+  { label: 'Apply for Membership', href: '/register' },
 ]
 
 const navItems: NavItem[] = [
@@ -51,7 +56,7 @@ const navItems: NavItem[] = [
   { label: 'Constitution', href: '/constitution' },
   { label: 'Scholarship', href: '/scholarship' },
   { label: 'News & Events', href: '/news-events' },
-  { label: 'Membership', href: '/membership' },
+  { label: 'Membership', href: '/membership', menu: membershipMenu },
   { label: 'Downloads', href: '/downloads' },
   { label: 'Contact Us', href: '/contact' },
 ]
@@ -148,7 +153,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full bg-white">
       {/* Top Blue Bar */}
-      <div className="h-7 sm:h-8 bg-[#3B60C9] w-full flex items-center justify-end gap-2 px-3 sm:px-4 md:px-8 lg:px-12 xl:px-20 2xl:px-80">
+      <div className="h-7 sm:h-8 bg-[#3B60C9] w-full flex items-center justify-end gap-2 px-3 sm:px-4 md:px-8 lg:px-12 2xl:px-20 min-[120rem]:px-80">
         {!isAuthenticated && (
           <Link to="/register">
             <Button
@@ -203,7 +208,7 @@ export function Header() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="min-h-[70px] sm:h-[90px] lg:h-[100px] bg-white shadow-lg w-full flex items-center justify-between px-3 sm:px-4 md:px-8 lg:px-12 xl:px-20 2xl:px-80 gap-4 sm:gap-6 lg:gap-10">
+      <div className="min-h-[70px] sm:h-[90px] lg:h-[100px] bg-white shadow-lg w-full flex items-center justify-between px-3 sm:px-4 md:px-8 lg:px-12 2xl:px-20 min-[120rem]:px-80 gap-4 sm:gap-6">
         {/* Logo and School Name */}
         <Link to="/" className="flex items-center gap-2 sm:gap-3 md:gap-4 shrink-0 no-underline">
           <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full border-2 sm:border-3 md:border-4 border-[#3B60C9] bg-white flex items-center justify-center shrink-0 overflow-hidden">
@@ -222,15 +227,15 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
+        <nav className="hidden xl:flex items-center gap-4 2xl:gap-5">
           {navItems.map((item) => {
             if (item.menu) {
               return (
                 <DropdownMenu key={item.href}>
                   <DropdownMenuTrigger asChild>
-                    <button className="text-[#3B60C9] font-medium hover:underline flex items-center gap-1 text-sm xl:text-base whitespace-nowrap cursor-pointer">
+                    <button className="text-[#3B60C9] font-medium hover:underline flex items-center gap-1 text-sm 2xl:text-base whitespace-nowrap cursor-pointer">
                       {item.label}
-                      <ChevronDown className="w-3 h-3 xl:w-4 xl:h-4" />
+                      <ChevronDown className="w-3 h-3 2xl:w-4 2xl:h-4" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="min-w-[200px] max-w-[250px]">
@@ -243,7 +248,7 @@ export function Header() {
               <Link
                 key={item.href}
                 to={item.href}
-                className="text-[#3B60C9] font-medium hover:underline flex items-center gap-1 text-sm xl:text-base whitespace-nowrap"
+                className="text-[#3B60C9] font-medium hover:underline flex items-center gap-1 text-sm 2xl:text-base whitespace-nowrap"
               >
                 {item.label}
               </Link>
@@ -253,7 +258,7 @@ export function Header() {
 
         {/* Mobile Menu Button */}
         <button
-          className="lg:hidden text-[#3B60C9] p-2 hover:bg-gray-100 rounded transition-colors"
+          className="xl:hidden text-[#3B60C9] p-2 hover:bg-gray-100 rounded transition-colors"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
         >
@@ -267,7 +272,7 @@ export function Header() {
 
       {/* Mobile Navigation Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 right-0 bg-white shadow-lg z-50 px-3 sm:px-4 py-3 sm:py-4 border-t border-gray-200 max-h-[calc(100vh-7rem)] overflow-y-auto">
+        <div className="xl:hidden absolute top-full left-0 right-0 bg-white shadow-lg z-50 px-3 sm:px-4 py-3 sm:py-4 border-t border-gray-200 max-h-[calc(100vh-7rem)] overflow-y-auto">
           <nav className="flex flex-col gap-2 sm:gap-3">
             {navItems.map((item) => {
               if (item.menu) {

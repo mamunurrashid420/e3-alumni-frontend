@@ -38,7 +38,7 @@ export function NoticeBar({ notices, loading }: NoticeBarProps) {
         <div className="shrink-0 flex items-center gap-2 pl-4 md:pl-6 pr-6 md:pr-8 z-10 bg-[#3B60C9]">
           <Megaphone className="w-4 h-4 md:w-5 md:h-5 shrink-0" aria-hidden />
           <span className="text-xs md:text-sm font-semibold uppercase tracking-wide shrink-0">
-            Notice
+            Announcement
           </span>
         </div>
         <div className="flex-1 min-w-0 overflow-hidden -ml-2">

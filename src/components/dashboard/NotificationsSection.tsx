@@ -4,7 +4,7 @@ import { ChevronRight, Megaphone } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import type { NoticeItem } from '@/types/api'
 
-/** The association's latest notices (the same ones as the public notice ticker). */
+/** The association's latest announcements (the same ones as the public announcement ticker). */
 export function NotificationsSection() {
   const [notices, setNotices] = useState<NoticeItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -23,7 +23,7 @@ export function NotificationsSection() {
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary">
           <Megaphone className="h-4 w-4" />
         </span>
-        <h3 className="text-lg font-semibold text-[#111827]">Latest notices</h3>
+        <h3 className="text-lg font-semibold text-[#111827]">Latest announcements</h3>
       </div>
 
       {loading ? (
@@ -33,7 +33,7 @@ export function NotificationsSection() {
           ))}
         </div>
       ) : notices.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">No notices right now.</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">No announcements right now.</p>
       ) : (
         <ul className="divide-y divide-border">
           {notices.slice(0, 5).map((notice) => (

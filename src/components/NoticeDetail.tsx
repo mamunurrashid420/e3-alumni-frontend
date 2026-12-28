@@ -36,7 +36,7 @@ export function NoticeDetail() {
     return (
       <div className="w-full py-12 md:py-16 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-[320px] flex flex-col items-center gap-6">
         <h1 className="text-2xl font-semibold" style={{ color: '#021E40' }}>
-          Notice not found
+          Announcement not found
         </h1>
         <Link to="/">
           <Button variant="outline">Back to Home</Button>
