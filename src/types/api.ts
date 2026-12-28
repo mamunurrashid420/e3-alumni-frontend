@@ -216,6 +216,7 @@ export interface Scholarship {
   exam_title: string | null;
   exam_centre: string | null;
   exam_year: number | null;
+  exam_date: string | null;
   exam_subjects: string[] | null;
   exam_instructions: string | null;
   results_published_on: string | null;
