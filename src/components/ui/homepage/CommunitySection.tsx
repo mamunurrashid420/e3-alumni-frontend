@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import event1 from '@/assets/alumni/event/1.jpg'
@@ -98,27 +99,29 @@ export function CommunitySection() {
             {/* CTA Button */}
             <div className="relative">
               <Button
+                asChild
                 className="w-full sm:w-[216px] h-[50px] md:h-[60px] text-base md:text-lg font-bold rounded-[5px] flex items-center justify-center gap-2"
                 style={{ 
                   background: '#525FE1',
                   color: '#FFFFFF'
                 }}
               >
-                Donate now
-                <svg 
-                  width="18" 
-                  height="18" 
-                  viewBox="0 0 18 18" 
-                  fill="none"
-                  style={{ transform: 'rotate(180deg)' }}
-                >
-                  <path 
-                    d="M3 9L15 9M15 9L9 3M15 9L9 15" 
-                    stroke="white" 
-                    strokeWidth="2" 
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <Link to="/donate">
+                  Donate now
+                  <svg 
+                    width="18" 
+                    height="18" 
+                    viewBox="0 0 18 18" 
+                    fill="none"
+                  >
+                    <path 
+                      d="M3 9L15 9M15 9L9 3M15 9L9 15" 
+                      stroke="white" 
+                      strokeWidth="2" 
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </Link>
               </Button>
             </div>
           </div>

@@ -57,7 +57,7 @@ const navItems: NavItem[] = [
   { label: 'Scholarship', href: '/scholarship' },
   { label: 'News & Events', href: '/news-events' },
   { label: 'Membership', href: '/membership', menu: membershipMenu },
-  { label: 'Downloads', href: '/downloads' },
+  { label: 'Notification', href: '/downloads' },
   { label: 'Contact Us', href: '/contact' },
 ]
 

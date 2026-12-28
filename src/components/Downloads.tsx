@@ -16,7 +16,7 @@ export function Downloads() {
         if (!cancelled) setDownloads(res.data)
       })
       .catch(() => {
-        if (!cancelled) setError('Failed to load downloads.')
+        if (!cancelled) setError('Failed to load notifications.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -35,7 +35,7 @@ export function Downloads() {
               <DownloadIcon className="w-7 h-7 md:w-8 md:h-8" />
             </div>
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-semibold leading-tight text-black">
-              Downloads
+              Notification
             </h1>
             <p className="text-sm md:text-base leading-relaxed max-w-3xl text-black">
               Download documents and files shared by the alumni association
@@ -49,7 +49,7 @@ export function Downloads() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-10 gap-4">
               <div className="w-10 h-10 border-4 border-gray-200 border-t-[#3B60C9] rounded-full animate-spin" />
-              <p className="text-black">Loading downloads...</p>
+              <p className="text-black">Loading notifications...</p>
             </div>
           ) : error ? (
             <div className="text-center py-10">
@@ -57,7 +57,7 @@ export function Downloads() {
             </div>
           ) : downloads.length === 0 ? (
             <div className="text-center py-10">
-              <p className="text-black">No downloads available at the moment.</p>
+              <p className="text-black">No notifications available at the moment.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
