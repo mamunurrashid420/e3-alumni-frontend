@@ -626,6 +626,8 @@ export interface LeadershipMessage {
   closing: string | null;
   message_html: string | null;
   photo_url: string | null;
+  /** Signature of today's holder of the post, only when the holder is the person named here. */
+  signature_url: string | null;
 }
 
 export interface SiteSettings {

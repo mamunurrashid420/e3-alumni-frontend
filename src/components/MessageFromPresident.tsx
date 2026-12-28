@@ -22,6 +22,13 @@ function MessageBlock({ message }: { message: LeadershipMessage }) {
         {message.closing && (
           <p className="text-sm md:text-base leading-relaxed">{message.closing}</p>
         )}
+        {message.signature_url && (
+          <img
+            src={message.signature_url}
+            alt={message.name ? `Signature of ${message.name}` : 'Signature'}
+            className="h-14 md:h-16 w-auto max-w-[220px] object-contain object-left"
+          />
+        )}
         {message.name && (
           <p className="text-sm md:text-base font-semibold leading-relaxed" style={{ color: '#021E40' }}>
             {message.name}
