@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import logo from '@/assets/alumni/logo.jpg';
 import { LogoWatermark } from '@/components/print/PrintBits';
 import { A4_HEIGHT_PX, A4_WIDTH_PX } from '@/lib/pdfFromElement';
+import { shrinkToFit } from '@/lib/shrinkToFit';
 import type { RegistrationFormData } from '@/types/api';
 
 // Kept in step with alumni-admin/src/components/membershipForm/MembershipFormPage.tsx (same printed form).
@@ -141,6 +142,9 @@ const dmy = (iso: string | null): string => {
  * member's record. A4 portrait; drawn off-screen and saved as a PDF.
  */
 export function MembershipFormPage({ form }: { form: RegistrationFormData }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => shrinkToFit(contentRef.current), [form]);
+
   const years = form.payment_years === null ? '' : String(form.payment_years).trim();
   const yearsListed = PAYMENT_YEARS.includes(years);
   const lifetime = form.membership_type === 'LIFETIME';
@@ -164,14 +168,17 @@ export function MembershipFormPage({ form }: { form: RegistrationFormData }) {
     >
       <LogoWatermark src={logo} />
       <div
+        ref={contentRef}
         style={{
           position: 'relative',
           zIndex: 1,
           display: 'flex',
           flexDirection: 'column',
+          width: '100%',
           height: '100%',
+          transformOrigin: '0 0',
           border: '1px solid #555',
-          padding: '12px 10px 12px',
+          padding: '12px 10px 0',
           boxSizing: 'border-box',
         }}
       >
@@ -351,7 +358,7 @@ export function MembershipFormPage({ form }: { form: RegistrationFormData }) {
           <div style={{ width: 210, textAlign: 'center' }}>
             <div style={{ height: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
               {form.signature && (
-                <img src={form.signature} alt="" style={{ display: 'block', maxHeight: 44, maxWidth: 190, objectFit: 'contain' }} />
+                <img data-signature src={form.signature} alt="" style={{ display: 'block', maxHeight: 44, maxWidth: 190, objectFit: 'contain' }} />
               )}
             </div>
             <div style={{ borderTop: BORDER, paddingTop: 2 }}>Applicant Signature</div>
@@ -363,12 +370,14 @@ export function MembershipFormPage({ form }: { form: RegistrationFormData }) {
           <div style={{ width: 130, borderTop: BORDER, paddingTop: 2, textAlign: 'right' }}>President</div>
         </div>
 
+        <div style={{ flex: '1 0 12px' }} />
+
         {/* Footer */}
         <div
           style={{
-            marginTop: 'auto',
             borderTop: BORDER,
-            paddingTop: 3,
+            // Kept on the footer, not the frame, so shrinkToFit counts it.
+            padding: '3px 0 12px',
             textAlign: 'center',
             fontSize: 11.5,
             fontFamily: '"Times New Roman", Times, serif',
