@@ -2,41 +2,62 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   batchFromProfile,
+  batchRequired,
   clampCount,
-  feeTotal,
   formatBatch,
   formatTaka,
-  initialCounts,
-  visibleFees,
+  participantTypes,
+  registrationTotal,
+  teamMemberRows,
 } from '../src/lib/eventRegistration.ts'
+import { fitWithin, uploadProblem } from '../src/lib/photoUpload.ts'
 import type { EventFee } from '../src/types/api.ts'
 
-const fees: EventFee[] = [
-  { id: 1, type: 'member', name: 'Member', amount: 500 },
-  { id: 2, type: 'guest', name: 'Guest', amount: 1000 },
-  { id: 3, type: 'extra', name: 'Ex-student', amount: 800 },
-  { id: 4, type: 'extra', name: 'Child (under 3)', amount: 0 },
-]
+const member: EventFee = { id: 1, type: 'member', name: 'Member', amount: 500, needs_batch: false }
+const guest: EventFee = { id: 2, type: 'guest', name: 'Guest', amount: 333.33, needs_batch: false }
+const exStudent: EventFee = { id: 3, type: 'extra', name: 'Ex-student', amount: 800, needs_batch: true }
+const teacher: EventFee = { id: 4, type: 'extra', name: 'Teacher', amount: 0, needs_batch: false }
 
-test('a member pays their own fee once plus the people they bring', () => {
-  assert.equal(feeTotal(fees, { 1: 9, 2: 2, 4: 1 }, true), 2500)
-  assert.deepEqual(initialCounts(fees, true), { 1: 1, 2: 0, 3: 0, 4: 0 })
+test('people who are not logged in choose from the admin rows only', () => {
+  assert.deepEqual(participantTypes([member, guest, exStudent, teacher]), [exStudent, teacher])
 })
 
-test('a non-member counts themselves as a guest and cannot use the member row', () => {
-  assert.equal(feeTotal(fees, { 2: 3, 3: 1 }, false), 3800)
-  assert.equal(feeTotal(fees, { 1: 1, 2: 1 }, false), 1000)
-  assert.deepEqual(initialCounts(fees, false), { 2: 1, 3: 0, 4: 0 })
-  assert.deepEqual(visibleFees(fees, false).map((f) => f.type), ['guest', 'extra', 'extra'])
-  assert.equal(visibleFees(fees, true).length, 4)
+test('the total is the chosen fee once plus the guests, without drift', () => {
+  assert.equal(registrationTotal(exStudent, guest, 0), 800)
+  assert.equal(registrationTotal(exStudent, guest, 3), 1799.99)
+  assert.equal(registrationTotal(teacher, guest, 1), 333.33)
+  assert.equal(registrationTotal(undefined, guest, 0), 0)
 })
 
-test('decimal amounts add up without drift', () => {
-  const decimal: EventFee[] = [
-    { id: 1, type: 'member', name: 'Member', amount: 500 },
-    { id: 2, type: 'guest', name: 'Guest', amount: 333.33 },
-  ]
-  assert.equal(feeTotal(decimal, { 2: 3 }, false), 999.99)
+test('a batch is needed for members and marked types, and never for competitions', () => {
+  assert.equal(batchRequired(member, false), true)
+  assert.equal(batchRequired(exStudent, false), true)
+  assert.equal(batchRequired(teacher, false), false)
+  assert.equal(batchRequired(undefined, false), false)
+  assert.equal(batchRequired(exStudent, true), false)
+})
+
+test('a team has one row per person besides the leader and keeps typed rows', () => {
+  const karim = { name: 'Karim', phone: '017', father_name: '', email: '' }
+  const salam = { name: 'Salam', phone: '018', father_name: '', email: '' }
+  assert.equal(teamMemberRows([], 1).length, 0)
+  assert.equal(teamMemberRows([], 0).length, 0)
+  assert.deepEqual(teamMemberRows([karim, salam], 2), [karim])
+  assert.deepEqual(teamMemberRows([karim, salam], 4).map((m) => m.name), ['Karim', 'Salam', ''])
+})
+
+test('photos shrink to fit and never grow', () => {
+  assert.deepEqual(fitWithin(4000, 3000, 1600), { width: 1600, height: 1200 })
+  assert.deepEqual(fitWithin(3000, 4000, 1600), { width: 1200, height: 1600 })
+  assert.deepEqual(fitWithin(800, 600, 1600), { width: 800, height: 600 })
+})
+
+test('files over 10 MB or of the wrong kind are refused', () => {
+  const pdf = ['application/pdf', 'image/jpeg', 'image/png']
+  assert.equal(uploadProblem({ size: 10 * 1024 * 1024, type: 'application/pdf' }, pdf), null)
+  assert.match(uploadProblem({ size: 10 * 1024 * 1024 + 1, type: 'application/pdf' }, pdf) ?? '', /10 MB/)
+  assert.match(uploadProblem({ size: 1, type: 'text/plain' }, pdf) ?? '', /PDF/)
+  assert.match(uploadProblem({ size: 1, type: 'application/pdf' }, ['image/jpeg']) ?? '', /photo/)
 })
 
 test('batch comes from SSC year first, then JSC year', () => {

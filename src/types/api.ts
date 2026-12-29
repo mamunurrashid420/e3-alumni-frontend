@@ -497,6 +497,16 @@ export interface EventFee {
   type: EventFeeType;
   name: string;
   amount: number;
+  /** This participant type must give an SSC/JSC batch (gatherings only). */
+  needs_batch: boolean;
+}
+
+/** A person in a competition team besides the leader, who fills in the form. */
+export interface EventTeamMember {
+  name: string;
+  phone: string;
+  father_name: string;
+  email: string;
 }
 
 export interface Event {
@@ -513,6 +523,8 @@ export interface Event {
   kind: EventKind;
   kind_label: string;
   is_competition: boolean;
+  /** What this event calls a team (e.g. House); null means Team. */
+  team_label: string | null;
   fees: EventFee[];
   photos?: EventPhoto[];
   registration_count?: number;
@@ -521,9 +533,12 @@ export interface Event {
   updated_at: string;
 }
 
-/** What the registration form sends; fees come from the server, counts are per fee id. */
+/** What the registration form sends; the server works out the fees. */
 export interface EventRegistrationPayload {
-  counts: Record<number, number>;
+  /** Fee row the registrant chose; members are always charged the Member fee. */
+  participant_fee_id?: number;
+  guests: number;
+  photo?: File | null;
   name?: string;
   father_name?: string;
   gender?: 'MALE' | 'FEMALE' | 'OTHER' | '';
@@ -534,7 +549,11 @@ export interface EventRegistrationPayload {
   occupation?: string;
   workplace?: string;
   team_name?: string;
+  institute_name?: string;
   team_member_count?: number | null;
+  team_members?: EventTeamMember[];
+  team_photo?: File | null;
+  institute_photo?: File | null;
   guest_details?: string;
   notes?: string;
   payment_document?: File | null;

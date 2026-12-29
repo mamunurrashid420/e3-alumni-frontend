@@ -1,35 +1,37 @@
-import type { EventFee } from '@/types/api'
+import type { EventFee, EventTeamMember } from '@/types/api'
 
 export type BatchExam = 'SSC' | 'JSC'
 
-/** Rows the registrant can count: everything except Member for someone not logged in. */
-export function visibleFees(fees: EventFee[], asMember: boolean): EventFee[] {
-  return asMember ? fees : fees.filter((fee) => fee.type !== 'member')
-}
+/** Most people a team can have, leader included (same as the server). */
+export const MAX_TEAM_SIZE = 50
 
-/** Starting counts: a member is 1 on Member, a non-member is 1 on Guest, everything else 0. */
-export function initialCounts(fees: EventFee[], asMember: boolean): Record<number, number> {
-  const counts: Record<number, number> = {}
-  for (const fee of visibleFees(fees, asMember)) {
-    if (fee.type === 'member') counts[fee.id] = 1
-    else if (fee.type === 'guest') counts[fee.id] = asMember ? 0 : 1
-    else counts[fee.id] = 0
-  }
-  return counts
+/** What someone who is not logged in can register as: the admin's own rows, never Member or Guest. */
+export function participantTypes(fees: EventFee[]): EventFee[] {
+  return fees.filter((fee) => fee.type === 'extra')
 }
 
 /**
- * Preview of the total the server will charge: a member's Member row always counts 1, the Member
- * row is ignored for non-members. Summed in poisha so decimals don't drift.
+ * Preview of the total the server will charge: the registrant's own fee once, plus their guests.
+ * Summed in poisha so decimals don't drift.
  */
-export function feeTotal(fees: EventFee[], counts: Record<number, number>, asMember: boolean): number {
-  let poisha = 0
-  for (const fee of fees) {
-    let count = counts[fee.id] ?? 0
-    if (fee.type === 'member') count = asMember ? 1 : 0
-    poisha += Math.round(fee.amount * 100) * Math.max(0, Math.floor(count))
-  }
-  return poisha / 100
+export function registrationTotal(participant: EventFee | undefined, guestFee: EventFee | undefined, guests: number): number {
+  const poisha = (fee: EventFee | undefined) => Math.round((fee?.amount ?? 0) * 100)
+  return (poisha(participant) + poisha(guestFee) * guests) / 100
+}
+
+/** Gatherings ask members, and the types the admin marked, for their SSC/JSC batch; competitions never do. */
+export function batchRequired(participant: EventFee | undefined, isCompetition: boolean): boolean {
+  return !isCompetition && (participant?.type === 'member' || participant?.needs_batch === true)
+}
+
+const EMPTY_TEAM_MEMBER: EventTeamMember = { name: '', phone: '', father_name: '', email: '' }
+
+/**
+ * One row per team member besides the leader. Rows already typed are kept in `typed`, so lowering the
+ * number and raising it again brings them back.
+ */
+export function teamMemberRows(typed: EventTeamMember[], teamSize: number): EventTeamMember[] {
+  return Array.from({ length: Math.max(0, teamSize - 1) }, (_, i) => typed[i] ?? EMPTY_TEAM_MEMBER)
 }
 
 /** Stored batch value, e.g. `SSC 2005`. */
@@ -55,9 +57,9 @@ export function formatTaka(amount: number): string {
   })}`
 }
 
-/** Turn what was typed in a count box into a count between `min` and 50 (blank counts as `min`). */
-export function clampCount(raw: string, min: number): number {
+/** Turn what was typed in a count box into a count between `min` and `max` (blank counts as `min`). */
+export function clampCount(raw: string, min: number, max = 50): number {
   const n = Math.floor(Number(raw))
   if (raw.trim() === '' || Number.isNaN(n)) return min
-  return Math.max(min, Math.min(50, n))
+  return Math.max(min, Math.min(max, n))
 }

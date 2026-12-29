@@ -56,22 +56,29 @@ const AUTH_TOKEN_COOKIE = 'auth_token';
 /** Cookie key used by Zustand persist for auth store (must stay in sync with authStore persist name) */
 const AUTH_STORAGE_COOKIE = 'auth-storage';
 
-/** Event registration as multipart form data; counts go as counts[<fee id>]. */
+/** Event registration as multipart form data; blank fields are left out. */
 function eventRegistrationForm(data: EventRegistrationPayload): FormData {
   const form = new FormData();
   const text: (keyof EventRegistrationPayload)[] = [
     'name', 'father_name', 'gender', 'phone', 'address', 'email', 'ssc_jsc', 'occupation', 'workplace',
-    'team_name', 'guest_details', 'notes',
+    'team_name', 'institute_name', 'guest_details', 'notes',
   ];
   for (const key of text) {
     const value = data[key];
     if (typeof value === 'string' && value.trim() !== '') form.append(key, value.trim());
   }
   if (data.team_member_count != null) form.append('team_member_count', String(data.team_member_count));
-  for (const [feeId, count] of Object.entries(data.counts)) {
-    form.append(`counts[${feeId}]`, String(count));
+  if (data.participant_fee_id != null) form.append('participant_fee_id', String(data.participant_fee_id));
+  form.append('guests', String(data.guests));
+  data.team_members?.forEach((member, i) => {
+    for (const [key, value] of Object.entries(member)) {
+      if (value.trim() !== '') form.append(`team_members[${i}][${key}]`, value.trim());
+    }
+  });
+  for (const key of ['photo', 'team_photo', 'institute_photo', 'payment_document'] as const) {
+    const file = data[key];
+    if (file) form.append(key, file);
   }
-  if (data.payment_document) form.append('payment_document', data.payment_document);
   return form;
 }
 
