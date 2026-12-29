@@ -675,6 +675,8 @@ export interface SiteSettings {
   };
   payment: {
     bkash_number: string | null;
+    /** Admin-uploaded QR picture, or null when there is none. */
+    bkash_qr_url: string | null;
     bank_name: string | null;
     bank_branch: string | null;
     bank_account_name: string | null;

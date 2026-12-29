@@ -91,13 +91,13 @@ export function Scholarship() {
               className="text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight"
               style={{ color: '#021E40' }}
             >
-              JSSAA Scholarship Program
+              JSSAA Scholarship & Competition Program
             </h1>
             <p 
               className="text-base md:text-lg lg:text-xl leading-relaxed max-w-3xl"
               style={{ color: '#696868' }}
             >
-              Supporting meritorious and financially deserving students through the Alumni Scholarship Program
+              Supporting meritorious and financially deserving students through the Alumni Scholarship & Competition Program
             </p>
             <div className="flex justify-center mt-2">
               <Button
@@ -109,7 +109,7 @@ export function Scholarship() {
                   color: '#FFFFFF',
                 }}
               >
-                Apply for Scholarship
+                Apply for Scholarship & Competition
               </Button>
             </div>
           </div>
@@ -125,13 +125,13 @@ export function Scholarship() {
                 className="text-sm md:text-base font-semibold"
                 style={{ color: '#999898' }}
               >
-                Available Scholarships
+                Available Scholarships & Competitions
               </p>
               <h2 
                 className="text-2xl md:text-3xl lg:text-4xl font-semibold"
                 style={{ color: '#021E40' }}
               >
-                Scholarship Categories
+                Scholarship & Competition Categories
               </h2>
             </div>
 
@@ -142,7 +142,7 @@ export function Scholarship() {
               <p className="text-center text-red-600">{errorScholarships}</p>
             )}
             {!loadingScholarships && !errorScholarships && scholarships.length === 0 && (
-              <p className="text-center text-black-600">No scholarships available at the moment.</p>
+              <p className="text-center text-black-600">No scholarships or competitions available at the moment.</p>
             )}
             {!loadingScholarships && !errorScholarships && scholarships.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
@@ -543,7 +543,7 @@ export function Scholarship() {
                   color: '#3B60C9',
                 }}
               >
-                Apply for Scholarship
+                Apply for Scholarship & Competition
               </Button>
             </div>
           </div>

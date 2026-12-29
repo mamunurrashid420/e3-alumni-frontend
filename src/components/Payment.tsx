@@ -64,7 +64,7 @@ export function Payment() {
         {/* Make Payment Button */}
         <Link to="/make-payment">
           <Button className="bg-[#3B60C9] hover:bg-[#3B60C9]/90 text-white">
-            Make payment
+            Make Payment / Donate / Sponsor
           </Button>
         </Link>
       </div>

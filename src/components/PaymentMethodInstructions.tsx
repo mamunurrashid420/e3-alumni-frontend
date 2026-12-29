@@ -36,8 +36,18 @@ export function PaymentMethodInstructions({ paymentMethod }: PaymentMethodInstru
 
   if (paymentMethod === 'BKASH' && methods.includes('BKASH')) {
     return (
-      <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
-        Send Money to <span className="select-all">{payment.bkash_number}</span>
+      <div className="mt-2 flex flex-wrap items-center gap-4 p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-800 text-sm font-medium">
+        <p>
+          Send Money to <span className="select-all">{payment.bkash_number}</span>
+          {payment.bkash_qr_url && <span className="mt-1 block font-normal">or scan the QR code with the bKash app</span>}
+        </p>
+        {payment.bkash_qr_url && (
+          <img
+            src={payment.bkash_qr_url}
+            alt={`bKash QR code for ${payment.bkash_number}`}
+            className="h-44 w-44 rounded-md border border-blue-200 bg-white object-contain p-1"
+          />
+        )}
       </div>
     )
   }

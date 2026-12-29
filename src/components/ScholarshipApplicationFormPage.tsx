@@ -65,7 +65,7 @@ export function ScholarshipApplicationFormPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.scholarship_id || !form.applicant_name || !form.applicant_phone || !applicantSignatureFile) {
-      toast.error('Please fill required fields: Scholarship, Name, Phone, Applicant Signature')
+      toast.error('Please fill required fields: Scholarship & Competition, Name, Phone, Applicant Signature')
       return
     }
     if (isExam) {
@@ -119,7 +119,7 @@ export function ScholarshipApplicationFormPage() {
               <Link to="/dashboard">Go to Dashboard</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/scholarship">View Scholarships</Link>
+              <Link to="/scholarship">View Scholarship & Competition</Link>
             </Button>
           </div>
         </div>
@@ -129,12 +129,12 @@ export function ScholarshipApplicationFormPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-lg">
-      <h1 className="text-2xl font-bold mb-2">Apply for Scholarship</h1>
+      <h1 className="text-2xl font-bold mb-2">Apply for Scholarship & Competition</h1>
       <p className="text-black-600 mb-6">Fill in your details below. Your profile info is pre-filled when available.</p>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-black-700 mb-1">
-            Scholarship <span className="text-red-600">*</span>
+            Scholarship & Competition <span className="text-red-600">*</span>
           </label>
           <Select
             value={form.scholarship_id}
@@ -143,7 +143,7 @@ export function ScholarshipApplicationFormPage() {
             disabled={loadingScholarships}
           >
             <SelectTrigger>
-              <SelectValue placeholder={loadingScholarships ? 'Loading...' : 'Select scholarship'} />
+              <SelectValue placeholder={loadingScholarships ? 'Loading...' : 'Select scholarship or competition'} />
             </SelectTrigger>
             <SelectContent>
               {scholarships.map((s) => (

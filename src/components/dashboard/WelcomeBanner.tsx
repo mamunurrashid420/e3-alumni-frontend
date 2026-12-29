@@ -34,7 +34,7 @@ export function WelcomeBanner() {
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/20"
           >
             <CreditCard className="h-4 w-4" />
-            Make a payment
+            Make Payment / Donate / Sponsor
           </Link>
         </div>
       </div>

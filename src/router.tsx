@@ -18,6 +18,7 @@ import { NewsAndEvents } from '@/components/NewsAndEvents'
 import { NewsDetail } from '@/components/NewsDetail'
 import { NoticeDetail } from '@/components/NoticeDetail'
 import { JobDetail } from '@/components/JobDetail'
+import { JobsPage } from '@/components/jobs/JobsPage'
 import { Contact } from '@/components/Contact'
 import { Membership } from '@/components/Membership'
 import { ExecutiveMembers } from '@/components/ExecutiveMembers'
@@ -385,7 +386,7 @@ const scholarshipApplyRoute = createRoute({
   path: '/scholarship-apply',
   component: () => (
     <ProtectedRoute>
-      <UserSpaceLayout title="Apply for Scholarship" subtitle="Submit your scholarship application">
+      <UserSpaceLayout title="Apply for Scholarship &amp; Competition" subtitle="Submit your scholarship application">
         <ScholarshipApplicationFormPage />
       </UserSpaceLayout>
     </ProtectedRoute>
@@ -462,6 +463,17 @@ const noticeDetailRoute = createRoute({
   component: () => (
     <HomepageLayout>
       <NoticeDetail />
+    </HomepageLayout>
+  ),
+})
+
+// All jobs
+const jobsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/jobs',
+  component: () => (
+    <HomepageLayout>
+      <JobsPage />
     </HomepageLayout>
   ),
 })
@@ -594,6 +606,7 @@ const routeTree = rootRoute.addChildren([
   newsEventsRoute,
   newsDetailRoute,
   noticeDetailRoute,
+  jobsRoute,
   jobDetailRoute,
   eventsRoute,
   eventDetailRoute,

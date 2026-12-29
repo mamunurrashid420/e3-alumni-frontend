@@ -65,7 +65,7 @@ export function ScholarshipApplicationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.scholarship_id || !form.applicant_name || !form.applicant_phone || !applicantSignatureFile) {
-      toast.error('Please fill required fields: Scholarship, Name, Phone, Applicant Signature')
+      toast.error('Please fill required fields: Scholarship & Competition, Name, Phone, Applicant Signature')
       return
     }
     if (isExam) {
@@ -117,12 +117,12 @@ export function ScholarshipApplicationModal({
   return (
     <div className="fixed inset-0 z-500 flex items-center justify-center p-4 bg-black/50">
       <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-        <h3 className="text-lg font-semibold text-black mb-2">Apply for Scholarship</h3>
+        <h3 className="text-lg font-semibold text-black mb-2">Apply for Scholarship & Competition</h3>
         <p className="text-sm text-gray-600 mb-4">Fill in your details below.</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-black-700 mb-1">
-              Scholarship <span className="text-red-600">*</span>
+              Scholarship & Competition <span className="text-red-600">*</span>
             </label>
             <Select
               value={form.scholarship_id}
@@ -131,7 +131,7 @@ export function ScholarshipApplicationModal({
               disabled={loadingScholarships}
             >
               <SelectTrigger>
-                <SelectValue placeholder={loadingScholarships ? 'Loading...' : 'Select scholarship'} />
+                <SelectValue placeholder={loadingScholarships ? 'Loading...' : 'Select scholarship or competition'} />
               </SelectTrigger>
               <SelectContent className="z-600">
                 {scholarships.map((s) => (

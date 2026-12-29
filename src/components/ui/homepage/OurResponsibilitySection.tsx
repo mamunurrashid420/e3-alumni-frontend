@@ -34,7 +34,7 @@ export function OurResponsibilitySection() {
   const responsibilities = [
     {
       icon: <GraduationCap className="w-full h-full" style={{ color: '#121212' }} />,
-      title: 'Scholarship Program',
+      title: 'Scholarship & Competition Program',
       description: 'The program provides financial support to students who demonstrate academic excellence, financial need, and a commitment to community service.'
     },
     {

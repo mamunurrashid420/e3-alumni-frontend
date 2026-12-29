@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { Clock, Wifi, Check } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import event1 from '@/assets/alumni/event/1.jpg'
 import event2 from '@/assets/alumni/event/2.jpg'
 import event3 from '@/assets/alumni/event/3.jpeg'
@@ -179,16 +178,6 @@ export function HealthSection() {
               </div>
             </div>
 
-            {/* CTA Button */}
-            <Button
-              className="w-full sm:w-[190px] h-[50px] md:h-[56px] rounded-[10px] text-sm md:text-base font-bold"
-              style={{ 
-                background: '#211F38',
-                color: '#FFFFFF'
-              }}
-            >
-              Discover More
-            </Button>
         </div>
         </div>
       </div>
