@@ -36,6 +36,8 @@ import { EventsList } from '@/components/EventsList'
 import { EventDetail } from '@/components/EventDetail'
 import { ProgramDetail } from '@/components/ProgramDetail'
 import { AdmitCardDownload } from '@/components/AdmitCardDownload'
+import { EventCardDownload } from '@/components/eventCard/EventCardDownload'
+import { PhotoCardPage } from '@/components/photoCard/PhotoCardPage'
 
 // Root route
 const rootRoute = createRootRoute({
@@ -581,6 +583,27 @@ const admitCardRoute = createRoute({
   ),
 })
 
+// Event card and photo card routes (private links sent on approval, no login). Short, to fit in one SMS.
+const eventCardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/e/$token',
+  component: () => (
+    <HomepageLayout>
+      <EventCardDownload />
+    </HomepageLayout>
+  ),
+})
+
+const photoCardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/p/$token',
+  component: () => (
+    <HomepageLayout>
+      <PhotoCardPage />
+    </HomepageLayout>
+  ),
+})
+
 // Create route tree
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -603,6 +626,8 @@ const routeTree = rootRoute.addChildren([
   constitutionSubpageRoute,
   scholarshipRoute,
   admitCardRoute,
+  eventCardRoute,
+  photoCardRoute,
   newsEventsRoute,
   newsDetailRoute,
   noticeDetailRoute,

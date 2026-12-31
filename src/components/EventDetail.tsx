@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams, useNavigate, useSearch } from '@tanstack/react-router'
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Users, XCircle } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import type { Event as EventType } from '@/types/api'
 import { Button } from '@/components/ui/button'
@@ -175,19 +175,10 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
 
       <PhotoViewer open={photoViewerOpen} onClose={() => setPhotoViewerOpen(false)} src={photoViewerSrc} alt={photoViewerAlt} />
 
-      {isOpen && (
+      {(isOpen || event.my_registration?.status === 'APPROVED') && (
         <section className="mt-6">
           {isAuthenticated && event.is_registered ? (
-            <div className="flex flex-col gap-4 rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-5 sm:flex-row sm:items-center md:p-6">
-              <CheckCircle2 className="h-8 w-8 shrink-0 text-[#16A34A]" />
-              <div className="flex-1">
-                <p className="font-semibold text-[#14532D]">You're registered for this event</p>
-                <p className="text-sm text-[#166534]">See you on {when.date}.</p>
-              </div>
-              <Button variant="outline" onClick={handleUnregister} disabled={registering}>
-                {registering ? 'Please wait...' : 'Unregister'}
-              </Button>
-            </div>
+            <MyRegistration event={event} date={when.date} busy={registering} canChange={isOpen} onUnregister={handleUnregister} />
           ) : showRegistrationForm ? (
             <div className="rounded-2xl border border-border bg-white shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 md:px-8">
@@ -244,6 +235,64 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
           </div>
         </section>
       )}
+    </div>
+  )
+}
+
+const REGISTRATION_LOOKS = {
+  PENDING: { box: 'border-[#FDE68A] bg-[#FFFBEB]', text: 'text-[#78350F]', icon: Clock, title: 'Waiting for approval' },
+  APPROVED: { box: 'border-[#BBF7D0] bg-[#F0FDF4]', text: 'text-[#14532D]', icon: CheckCircle2, title: "You're registered for this event" },
+  REJECTED: { box: 'border-[#FECACA] bg-[#FEF2F2]', text: 'text-[#7F1D1D]', icon: XCircle, title: 'Registration not approved' },
+}
+
+/** The signed-in member's registration: its status and, once approved, their cards. */
+function MyRegistration({
+  event,
+  date,
+  busy,
+  canChange,
+  onUnregister,
+}: {
+  event: EventType
+  date: string
+  busy: boolean
+  canChange: boolean
+  onUnregister: () => void
+}) {
+  const status = event.my_registration?.status ?? 'PENDING'
+  const token = event.my_registration?.card_token
+  const look = REGISTRATION_LOOKS[status]
+  const Icon = look.icon
+
+  return (
+    <div className={`flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center md:p-6 ${look.box} ${look.text}`}>
+      <Icon className="h-8 w-8 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{look.title}</p>
+        <p className="text-sm">
+          {status === 'PENDING' && 'We have your registration. You will get a message when it is approved.'}
+          {status === 'APPROVED' && `See you on ${date}.`}
+          {status === 'REJECTED' &&
+            (event.my_registration?.rejected_reason || 'Please contact JSSAA for details.')}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {token && (
+          <Button asChild>
+            <Link to="/e/$token" params={{ token }}>Event card</Link>
+          </Button>
+        )}
+        {token && event.has_photo_card && (
+          <Button asChild variant="outline">
+            <Link to="/p/$token" params={{ token }}>Photo card</Link>
+          </Button>
+        )}
+        {canChange && (
+          <Button variant="outline" onClick={onUnregister} disabled={busy}>
+            {busy ? 'Please wait...' : status === 'REJECTED' ? 'Remove and register again' : 'Unregister'}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

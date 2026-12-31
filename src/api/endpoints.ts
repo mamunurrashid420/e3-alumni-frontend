@@ -56,6 +56,8 @@ export const endpoints = {
   scholarships: `${API_BASE}/scholarships`,
   scholarshipHolders: `${API_BASE}/scholarship-holders`,
   scholarshipApplications: `${API_BASE}/scholarship-applications`,
+  eventCard: (token: string) => `${API_BASE}/event-cards/${encodeURIComponent(token)}`,
+  photoCardDesign: (token: string) => `${API_BASE}/event-cards/${encodeURIComponent(token)}/photo-card-design`,
   admitCard: (token: string) => `${API_BASE}/admit-cards/${encodeURIComponent(token)}`,
 
   // Homepage (public) – combined data for homepage

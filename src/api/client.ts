@@ -35,6 +35,7 @@ import type {
   ScholarshipListResponse,
   ScholarshipHoldersResponse,
   AdmitCardData,
+  EventCardData,
   ScholarshipApplicationSubmitResponse,
   HomepageStats,
   GalleryPhotoListResponse,
@@ -499,6 +500,18 @@ class ApiClient {
   async getAdmitCard(token: string): Promise<AdmitCardData> {
     const response = await this.client.get<{ data: AdmitCardData }>(endpoints.admitCard(token));
     return response.data.data;
+  }
+
+  /** Event card opened with the private link from the approval message (no login). */
+  async getEventCard(token: string): Promise<EventCardData> {
+    const response = await this.client.get<{ data: EventCardData }>(endpoints.eventCard(token));
+    return response.data.data;
+  }
+
+  /** The event's photo card design, for the same private link. */
+  async getPhotoCardDesign(token: string): Promise<Blob> {
+    const response = await this.client.get<Blob>(endpoints.photoCardDesign(token), { responseType: 'blob' });
+    return response.data;
   }
 
   /** Submit scholarship application (public; auth optional for user_id). */

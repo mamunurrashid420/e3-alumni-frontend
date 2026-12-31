@@ -187,7 +187,7 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
       } else {
         await apiClient.registerGuestForEvent(event.id, payload)
       }
-      toast.success('Registered successfully.')
+      toast.success('Registration received. You will get a message when it is approved.')
       onRegistered()
     } catch (err: unknown) {
       const msg = err && typeof err === 'object' && 'message' in err ? (err as { message: string }).message : 'Registration failed'

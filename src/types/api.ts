@@ -529,8 +529,47 @@ export interface Event {
   photos?: EventPhoto[];
   registration_count?: number;
   is_registered?: boolean;
+  /** The signed-in member's registration; the code opens their cards once approved. */
+  my_registration?: {
+    status: EventRegistrationStatus;
+    rejected_reason: string | null;
+    card_token: string | null;
+  };
+  /** The event has a photo card design (event page only). */
+  has_photo_card?: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export type EventRegistrationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface EventCardSignatory {
+  name: string | null;
+  /** Signature image as a data URL, or null for a blank line. */
+  signature: string | null;
+}
+
+/** Everything printed on one registration's event card. */
+export interface EventCardData {
+  registration_id: number;
+  registered_at: string | null;
+  name: string | null;
+  father_name: string | null;
+  gender: string | null;
+  ssc_jsc: string | null;
+  /** Null for guests (registrations not linked to a member account). */
+  member_id: string | null;
+  participant_type: string;
+  /** The photo sent with the registration, else the member's profile photo, as a data URL; null when missing. */
+  photo: string | null;
+  /** The event has a photo card design. */
+  has_photo_card: boolean;
+  event: { id: number; heading: string; location: string | null; event_at: string };
+  signatories: {
+    convener: EventCardSignatory;
+    secretary_general: EventCardSignatory;
+    president: EventCardSignatory;
+  };
 }
 
 /** What the registration form sends; the server works out the fees. */
