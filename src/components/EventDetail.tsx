@@ -114,6 +114,10 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
   const isOpen = event.status === 'open'
   const isClosed = event.status === 'closed'
   const registrationStillOpen = isOpen && new Date(event.registration_closes_at) > new Date()
+  // After registration closes, a member still sees their status until the event, and their cards for good.
+  const showMyStatus =
+    event.my_registration !== undefined &&
+    (event.my_registration.status === 'APPROVED' || new Date(event.event_at) > new Date())
   const formMode = isAuthenticated ? 'member' : 'guest'
 
   return (
@@ -175,10 +179,17 @@ export function EventDetail({ dashboardContext = false }: EventDetailProps) {
 
       <PhotoViewer open={photoViewerOpen} onClose={() => setPhotoViewerOpen(false)} src={photoViewerSrc} alt={photoViewerAlt} />
 
-      {(isOpen || event.my_registration?.status === 'APPROVED') && (
+      {(isOpen || showMyStatus) && (
         <section className="mt-6">
           {isAuthenticated && event.is_registered ? (
-            <MyRegistration event={event} date={when.date} busy={registering} canChange={isOpen} onUnregister={handleUnregister} />
+            <MyRegistration
+              event={event}
+              date={when.date}
+              busy={registering}
+              // A rejected member removes their registration only to send a new one, so only while that is possible.
+              canChange={event.my_registration?.status === 'REJECTED' ? registrationStillOpen : isOpen}
+              onUnregister={handleUnregister}
+            />
           ) : showRegistrationForm ? (
             <div className="rounded-2xl border border-border bg-white shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 md:px-8">

@@ -57,6 +57,8 @@ interface PhotoFieldProps {
   hint: string
   value: File | null
   onChange: (file: File | null) => void
+  /** Told when shrinking a chosen photo starts and ends, so the form can wait for it. */
+  onBusy: (busy: boolean) => void
   required?: boolean
   /** Photo used when nothing is chosen (a member's profile photo). */
   currentUrl?: string | null
@@ -64,7 +66,7 @@ interface PhotoFieldProps {
 }
 
 /** Photo picker with a preview; the chosen picture is shrunk before it is kept. */
-export function PhotoField({ id, label, hint, value, onChange, required = false, currentUrl = null, wide = false }: PhotoFieldProps) {
+export function PhotoField({ id, label, hint, value, onChange, onBusy, required = false, currentUrl = null, wide = false }: PhotoFieldProps) {
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
   useEffect(() => () => {
@@ -77,6 +79,7 @@ export function PhotoField({ id, label, hint, value, onChange, required = false,
     input.value = ''
     if (!file) return
     setBusy(true)
+    onBusy(true)
     try {
       const photo = await preparePhoto(file)
       setPreview(URL.createObjectURL(photo))
@@ -85,6 +88,7 @@ export function PhotoField({ id, label, hint, value, onChange, required = false,
       toast.error(err instanceof Error ? err.message : 'This photo could not be read.')
     } finally {
       setBusy(false)
+      onBusy(false)
     }
   }
 

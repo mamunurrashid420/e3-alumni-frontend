@@ -16,6 +16,7 @@ interface TeamFieldsProps {
   onTeamPhoto: (file: File | null) => void
   institutePhoto: File | null
   onInstitutePhoto: (file: File | null) => void
+  onPhotoBusy: (busy: boolean) => void
   /** Number of people as typed, leader included. */
   size: string
   onSize: (value: string) => void
@@ -37,8 +38,8 @@ export function TeamFields(props: TeamFieldsProps) {
         <Field label="Institute name" htmlFor={id('institute_name')}>
           <Input id={id('institute_name')} value={props.institute} onChange={(e) => props.onInstitute(e.target.value)} maxLength={255} placeholder="School or organisation (optional)" className={inputClass} />
         </Field>
-        <PhotoField id={id('team_photo')} label={`${label} photo`} hint="Everyone together" value={props.teamPhoto} onChange={props.onTeamPhoto} required />
-        <PhotoField id={id('institute_photo')} label="Institute photo" hint="Optional" value={props.institutePhoto} onChange={props.onInstitutePhoto} />
+        <PhotoField id={id('team_photo')} label={`${label} photo`} hint="Everyone together" value={props.teamPhoto} onChange={props.onTeamPhoto} onBusy={props.onPhotoBusy} required />
+        <PhotoField id={id('institute_photo')} label="Institute photo" hint="Optional" value={props.institutePhoto} onChange={props.onInstitutePhoto} onBusy={props.onPhotoBusy} />
         <Field label="Number of people, with the leader" htmlFor={id('team_member_count')} required>
           <Input
             id={id('team_member_count')}

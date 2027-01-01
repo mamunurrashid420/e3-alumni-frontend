@@ -47,6 +47,9 @@ const fieldBase =
   'flex h-10 rounded-lg border border-input bg-white px-3 py-2 text-sm text-foreground shadow-xs transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25'
 const fieldClass = `${fieldBase} w-full`
 
+/** Payment documents the server accepts; unlike photos, no WebP. */
+const PAYMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
+
 /**
  * The one event registration form (event page and homepage pop-ups). The person picks what they
  * register as, sees that fee only, and can add guests; competitions add the team. The total is a
@@ -87,6 +90,9 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
   const [notes, setNotes] = useState('')
   const [paymentDocument, setPaymentDocument] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // Files still being shrunk. Sending waits for them, or the form would go without the file just chosen.
+  const [preparing, setPreparing] = useState(0)
+  const trackBusy = (busy: boolean) => setPreparing((n) => n + (busy ? 1 : -1))
 
   // Members: fill the form from the profile (fetch the user once if it was restored without one).
   useEffect(() => {
@@ -130,12 +136,15 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
     })
 
   const choosePaymentDocument = async (file: File) => {
+    trackBusy(true)
     try {
-      const problem = file.type.startsWith('image/') ? null : uploadProblem(file, ['application/pdf', 'image/jpeg', 'image/png'])
+      const problem = file.type.startsWith('image/') ? null : uploadProblem(file, PAYMENT_TYPES)
       if (problem) throw new Error(problem)
-      setPaymentDocument(file.type.startsWith('image/') ? await preparePhoto(file) : file)
+      setPaymentDocument(file.type.startsWith('image/') ? await preparePhoto(file, PAYMENT_TYPES) : file)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'This file could not be read.')
+    } finally {
+      trackBusy(false)
     }
   }
 
@@ -150,7 +159,7 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitting) return
+    if (submitting || preparing > 0) return
     const problem = missing()
     if (problem) {
       toast.error(problem.message)
@@ -308,6 +317,7 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
             hint="A clear photo of your face"
             value={photo}
             onChange={setPhoto}
+            onBusy={trackBusy}
             required
             currentUrl={profilePhoto}
             wide
@@ -329,6 +339,7 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
             onTeamPhoto={setTeamPhoto}
             institutePhoto={institutePhoto}
             onInstitutePhoto={setInstitutePhoto}
+            onPhotoBusy={trackBusy}
             size={teamSize}
             onSize={setTeamSize}
             members={teamMembers}
@@ -430,8 +441,8 @@ export function EventRegistrationForm({ event, mode, onRegistered, onCancel, idP
           Cancel
         </Button>
         {!mustLogIn && (
-          <Button type="submit" disabled={submitting} className="h-10 px-6">
-            {submitting ? 'Submitting...' : `Submit registration · ${formatTaka(total)}`}
+          <Button type="submit" disabled={submitting || preparing > 0} className="h-10 px-6">
+            {submitting ? 'Submitting...' : preparing > 0 ? 'Preparing photo...' : `Submit registration · ${formatTaka(total)}`}
           </Button>
         )}
       </div>

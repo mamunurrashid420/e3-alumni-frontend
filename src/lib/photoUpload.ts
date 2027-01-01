@@ -23,14 +23,14 @@ export function uploadProblem(file: { size: number; type: string }, types: strin
 
 /**
  * Make a phone photo small enough to send quickly: a JPG of at most 1600px. A picture the browser
- * cannot open is sent as it is when the server would accept it. Throws a message for the person otherwise.
+ * cannot open is sent as it is when the server would accept it (`types`). Throws a message for the person otherwise.
  */
-export async function preparePhoto(file: File): Promise<File> {
+export async function preparePhoto(file: File, types: string[] = SERVER_PHOTO_TYPES): Promise<File> {
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    const problem = uploadProblem(file, SERVER_PHOTO_TYPES)
+    const problem = uploadProblem(file, types)
     if (problem) throw new Error(problem)
     return file
   }
@@ -49,7 +49,7 @@ export async function preparePhoto(file: File): Promise<File> {
   bitmap.close()
 
   const blob = context ? await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88)) : null
-  const originalProblem = uploadProblem(file, SERVER_PHOTO_TYPES)
+  const originalProblem = uploadProblem(file, types)
   if (blob && (originalProblem !== null || blob.size < file.size)) {
     return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' })
   }
