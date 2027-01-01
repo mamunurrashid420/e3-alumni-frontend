@@ -36,6 +36,8 @@ import { EventsList } from '@/components/EventsList'
 import { EventDetail } from '@/components/EventDetail'
 import { ProgramDetail } from '@/components/ProgramDetail'
 import { AdmitCardDownload } from '@/components/AdmitCardDownload'
+import { IdCardPage } from '@/components/idCard/IdCardPage'
+import { MemberCheckPage } from '@/components/idCard/MemberCheckPage'
 import { EventCardDownload } from '@/components/eventCard/EventCardDownload'
 import { PhotoCardPage } from '@/components/photoCard/PhotoCardPage'
 
@@ -369,6 +371,29 @@ const selfDeclarationRoute = createRoute({
   ),
 })
 
+// Member ID card, and the public page its QR opens
+const idCardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/id-card',
+  component: () => (
+    <ProtectedRoute>
+      <UserSpaceLayout title="ID Card" subtitle="View and download your member ID card">
+        <IdCardPage />
+      </UserSpaceLayout>
+    </ProtectedRoute>
+  ),
+})
+
+const memberCheckRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/m/$token',
+  component: () => (
+    <HomepageLayout>
+      <MemberCheckPage />
+    </HomepageLayout>
+  ),
+})
+
 // Certificate route
 const certificateRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -652,6 +677,8 @@ const routeTree = rootRoute.addChildren([
   makePaymentPublicRoute,
   selfDeclarationRoute,
   certificateRoute,
+  idCardRoute,
+  memberCheckRoute,
   scholarshipApplyRoute,
 ])
 

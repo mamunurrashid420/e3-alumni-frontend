@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { Award, CalendarDays, CreditCard, FileText, LayoutDashboard, LogOut, User, X } from 'lucide-react'
+import { Award, CalendarDays, CreditCard, FileText, IdCard, LayoutDashboard, LogOut, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from 'sonner'
@@ -29,6 +29,7 @@ const navigationItems: NavigationItem[] = [
     href: '/payment',
     matches: (pathname) => pathname === '/payment' || pathname === '/make-payment',
   },
+  { icon: IdCard, label: 'ID Card', href: '/id-card' },
   { icon: Award, label: 'Certificate', href: '/certificate' },
   { icon: FileText, label: 'Self Declaration', href: '/self-declaration' },
 ]

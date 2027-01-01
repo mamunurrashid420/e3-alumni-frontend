@@ -139,6 +139,27 @@ export interface User {
   profile: MemberProfile | null;
 }
 
+/** What scanning a member's ID card shows. */
+export interface MemberCheck {
+  status: 'VALID' | 'EXPIRED' | 'DISABLED';
+  name: string;
+  member_id: string;
+  membership_type: MembershipType | null;
+  batch_year: number | null;
+  /** Data URL. */
+  photo: string | null;
+  /** Null for lifetime members. */
+  valid_until: string | null;
+}
+
+/** Everything printed on a member's ID card, with the member's current status. */
+export interface MemberIdCardData extends MemberCheck {
+  blood_group: string | null;
+  /** The link in the QR. */
+  verify_url: string;
+  president: { name: string | null; signature: string | null };
+}
+
 export interface LoginResponse {
   user: User;
   token: string;

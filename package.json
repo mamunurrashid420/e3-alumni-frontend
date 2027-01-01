@@ -24,6 +24,7 @@
     "html-react-parser": "^6.1.9",
     "html2pdf.js": "^0.14.0",
     "lucide-react": "^0.562.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.71.1",

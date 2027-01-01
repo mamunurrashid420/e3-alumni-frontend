@@ -36,6 +36,8 @@ import type {
   ScholarshipHoldersResponse,
   AdmitCardData,
   EventCardData,
+  MemberCheck,
+  MemberIdCardData,
   ScholarshipApplicationSubmitResponse,
   HomepageStats,
   GalleryPhotoListResponse,
@@ -368,6 +370,18 @@ class ApiClient {
       { params: term ? { term } : {} }
     );
     return response.data;
+  }
+
+  /** The signed-in member's ID card. */
+  async getMyIdCard(): Promise<MemberIdCardData> {
+    const response = await this.client.get<{ data: MemberIdCardData }>(endpoints.myIdCard);
+    return response.data.data;
+  }
+
+  /** What the QR of a member's ID card shows (no login). */
+  async checkMember(token: string): Promise<MemberCheck> {
+    const response = await this.client.get<{ data: MemberCheck }>(endpoints.memberCheck(token));
+    return response.data.data;
   }
 
   async getCertificateSignatories(): Promise<CertificateSignatories> {
